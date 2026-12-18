@@ -68,7 +68,9 @@ Findings are sorted by severity and source line when a line can be determined. S
 
 ```text
 .
-├── assets/\n│   ├── favicon.svg\n│   └── KERLION Theme Runtime QA v0.1.0.png
+├── assets/
+│   ├── favicon.svg
+│   └── KERLION Theme Runtime QA v0.1.0.png
 ├── js/
 │   ├── analyzer.js
 │   └── app.js
