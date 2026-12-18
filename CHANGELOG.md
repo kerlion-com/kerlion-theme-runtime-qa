@@ -4,7 +4,9 @@
 
 - Fixed a JavaScript syntax error in the demo XML string that prevented the application script from loading and disabled all interface interactions.
 - Added JavaScript syntax validation to CI so parse errors are caught before merge.
-- Added a linked KERLION footer with Arabic and English copyright text.
+- Refined typography with larger, more readable text across the interface.
+- Redesigned the four capability cards with inline icon/title alignment, clearer descriptions, and compact content-driven height.
+- Simplified the footer to one linked “Designed & developed by KERLION” credit.
 
 
 ## [0.5.0] - 2026-12-18

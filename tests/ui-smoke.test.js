@@ -44,7 +44,10 @@ assert.match(workflow,/assets docs \.github/);
 console.log("PASS Arabic developer documentation and source archive checks");
 
 assert.doesNotThrow(()=>new Function(app),"app.js must parse before the browser can bind UI events");
-assert.match(html,/<a class="footer-brand" href="https:\/\/www\.kerlionvip\.com\/" target="_blank"/);
-assert.match(app,/© 2026 KERLION/);
-assert.match(app,/تم التصميم والتطوير بواسطة KERLION/);
+assert.match(html,/<a class="footer-credit" href="https:\/\/www\.kerlionvip\.com\/" target="_blank"/);
+assert.match(html,/Designed &amp; developed by KERLION/);
+assert.doesNotMatch(html,/All rights reserved|© 2026/);
+assert.match(css,/\.cap-grid h3\{grid-column:2;grid-row:1/);
+assert.match(css,/\.cap-grid p\{grid-column:2;grid-row:2/);
+assert.match(css,/\.footer-credit\{display:inline-flex/);
 console.log("PASS application syntax and KERLION footer checks");
