@@ -16,7 +16,7 @@ function element(name,attributes={},children=[]){
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
 function test(name,fn){fn();console.log("PASS "+name);}
 
-test("exports v0.2.0 API",()=>{assert.equal(api.version,"0.2.0");assert.equal(typeof api.analyze,"function");});
+test("exports v0.2.0 API",()=>{assert.equal(api.version,"0.3.0");assert.equal(typeof api.analyze,"function");});
 test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
 test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1)),/5 MB/);});
 test("valid document summary counts widget declarations",()=>{
