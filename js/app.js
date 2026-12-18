@@ -15,7 +15,7 @@
       newAnalysis:"Analyze another theme",whatChecks:"WHAT THIS VERSION CHECKS",checksTitle:"Focused checks, honest results.",capXml:"XML integrity",
       capXmlDesc:"Malformed XML, parser errors, and root element checks.",capWidgets:"Widget structure",capWidgetsDesc:"Widget IDs, types, duplicate IDs, and includable declarations.",
       capRefs:"References",capRefsDesc:"Missing include targets and suspicious Blogger data references.",capMarkup:"Markup signals",
-      capMarkupDesc:"Duplicate HTML IDs and common structural warning signs.",footer:"Built for Blogger theme developers · MIT License",
+      capMarkupDesc:"Duplicate HTML IDs, structural signals, and missing image alternative text.",footer:"Built for Blogger theme developers · MIT License",
       reportMeta:"{name} · {widgets} widgets · {includables} includables",fileLoaded:"Loaded: {name} · {size} KB",bytes:"{count} characters",invalidFile:"Choose an XML file.",readError:"Could not read this file.",
       empty:"Paste or choose a theme XML file first.",analyzing:"Analyzing…",failed:"Analysis failed: {message}",severityError:"Error",severityWarning:"Warning",severityInfo:"Note",
       noFindings:"No findings were raised by the current checks.",line:"Line {line}",unknownLine:"Line unavailable",reportFile:"Blogger theme analysis report",
@@ -34,7 +34,7 @@
       capXmlDesc:"اكتشاف XML غير السليم وأخطاء المحلل وفحص العنصر الجذر.",capWidgets:"بنية الويدجت",
       capWidgetsDesc:"معرّفات الويدجت وأنواعها وتكرار المعرّفات وتعريفات includable.",capRefs:"المراجع",
       capRefsDesc:"أهداف include غير الموجودة ومراجع بيانات Blogger التي تستحق المراجعة.",capMarkup:"مؤشرات الترميز",
-      capMarkupDesc:"تكرار معرّفات HTML وبعض إشارات مشاكل البنية.",footer:"صُممت لمطوري قوالب Blogger · رخصة MIT",
+      capMarkupDesc:"تكرار معرّفات HTML ومؤشرات البنية وغياب النص البديل للصور.",footer:"صُممت لمطوري قوالب Blogger · رخصة MIT",
       reportMeta:"{name} · {widgets} ويدجت · {includables} تعريفات includable",fileLoaded:"تم تحميل: {name} · {size} كيلوبايت",bytes:"{count} حرف",invalidFile:"اختر ملف XML.",readError:"تعذرت قراءة الملف.",
       empty:"الصق محتوى القالب أو اختر ملف XML أولًا.",analyzing:"جارٍ التحليل…",failed:"تعذر التحليل: {message}",severityError:"خطأ",severityWarning:"تحذير",severityInfo:"ملاحظة",
       noFindings:"لم ترصد الفحوص الحالية نتائج.",line:"السطر {line}",unknownLine:"السطر غير متاح",reportFile:"تقرير تحليل قالب Blogger",
@@ -54,7 +54,9 @@
       DUPLICATE_MARKUP_ID:["معرّف HTML مكرر","تستخدم عدة عناصر غير تابعة للويدجت قيمة id نفسها، وقد يؤدي ذلك إلى استهداف CSS أو JavaScript للعنصر الخطأ."],
       WIDGET_OUTSIDE_SECTION:["ويدجت خارج قسم","هذا الويدجت غير موجود داخل عنصر b:section تم اكتشافه. تحقّق مما إذا كان هذا التنظيم مقصودًا ومدعومًا في سياق قالب Blogger."],
       EMPTY_SECTION_REVIEW:["قسم بدون ويدجت","هذا القسم لا يحتوي على عناصر b:widget تم اكتشافها. تحقّق مما إذا كان القسم الفارغ مقصودًا."],
-\n      LOCAL_RESOURCE_REVIEW:["راجع مسار مورد محلي","هذا المسار النسبي لا يمكن التحقق منه دون فتح صفحة Blogger المنشورة. تأكد من وجود الملف ومن طريقة تقديم Blogger له."],
+
+      IMAGE_ALT_MISSING:["صورة بدون نص بديل","لا تحتوي هذه الصورة على الخاصية alt. أضف وصفًا نصيًا موجزًا، أو اترك قيمة alt فارغة إذا كانت الصورة للزينة فقط."],
+      LOCAL_RESOURCE_REVIEW:["راجع مسار مورد محلي","هذا المسار النسبي لا يمكن التحقق منه دون فتح صفحة Blogger المنشورة. تأكد من وجود الملف ومن طريقة تقديم Blogger له."],
       DATA_REFERENCE_REVIEW:["راجع مرجع بيانات Blogger","يستخدم المرجع جذر بيانات غير موجود في القائمة المحدودة التي يتعرف عليها المحلل. قد يكون صحيحًا في سياقه؛ راجع البيانات المتاحة داخل الويدجت."],
       NO_WIDGETS_FOUND:["لم يتم العثور على ويدجت Blogger","لم يتم اكتشاف عناصر b:widget. تحقّق من أن الملف قالب كامل وليس جزءًا مقتطعًا منه."],
       NO_INCLUDABLES:["لم يتم العثور على تعريفات includable","لم يتم اكتشاف تعريفات b:includable. قد يكون ذلك طبيعيًا في قالب بسيط."],
@@ -86,7 +88,8 @@
     '    <div id="sample-content">Repeated ID example</div>',
     '  </body>',
     '</html>'
-  ].join("\n");
+  ].join("
+");
 
   function loadSample() {
     $("xmlInput").value=SAMPLE_XML;

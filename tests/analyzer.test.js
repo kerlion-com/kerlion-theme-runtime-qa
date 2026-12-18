@@ -16,7 +16,7 @@ function element(name,attributes={},children=[]){
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
 function test(name,fn){fn();console.log("PASS "+name);}
 
-test("exports v0.4.0 API",()=>{assert.equal(api.version,"0.4.0");assert.equal(typeof api.analyze,"function");});
+test("exports v0.5.0 API",()=>{assert.equal(api.version,"0.5.0");assert.equal(typeof api.analyze,"function");});
 test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
 test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1)),/5 MB/);});
 test("valid document summary counts widget declarations",()=>{
@@ -121,6 +121,29 @@ test("does not report a section containing a nested widget as empty",()=>{
  const r=api.analyze("<html><b:section id=\"main\"><b:widget id=\"Blog1\" type=\"Blog\"/></b:section></html>");
  assert.equal(r.findings.filter(x=>x.code==="EMPTY_SECTION_REVIEW").length,0);
  assert.equal(r.summary.widgetsOutsideSections,0);
+});
+
+
+test("reports images missing alt attributes",()=>{
+ const image=element("img",{src:"images/chart.png"});
+ setDoc(element("html",{},[image]));
+ const r=api.analyze("<html><img src='images/chart.png'/></html>");
+ const finding=r.findings.find(x=>x.code==="IMAGE_ALT_MISSING");
+ assert.ok(finding);
+ assert.equal(finding.severity,"warning");
+ assert.equal(finding.evidence,"images/chart.png");
+ assert.equal(r.summary.images,1);
+ assert.equal(r.summary.imagesMissingAlt,1);
+});
+test("does not report decorative or explicitly hidden images",()=>{
+ const decorative=element("img",{src:"decorative.png",alt:""});
+ const hidden=element("img",{src:"hidden.png","aria-hidden":"true"});
+ const presentation=element("img",{src:"layout.png",role:"presentation"});
+ setDoc(element("html",{},[decorative,hidden,presentation]));
+ const r=api.analyze("<html><img src='decorative.png' alt=''/><img src='hidden.png' aria-hidden='true'/><img src='layout.png' role='presentation'/></html>");
+ assert.equal(r.findings.filter(x=>x.code==="IMAGE_ALT_MISSING").length,0);
+ assert.equal(r.summary.images,3);
+ assert.equal(r.summary.imagesMissingAlt,0);
 });
 
 console.log("All analyzer tests passed.");
