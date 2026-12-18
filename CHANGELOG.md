@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.0] - Development
+## [0.4.0] - 2026-12-18
 
 - Added informational checks for widgets outside detected `b:section` elements and sections without detected widgets.
 - Added section relationship counts to the analysis summary and regression tests for nested and empty structures.
