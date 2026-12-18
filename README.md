@@ -1,2 +1,93 @@
-# kerlion-theme-runtime-qa
-A specialized Blogger theme testing and diagnostics toolkit for detecting structural, runtime, and page-rendering issues.
+# KERLION Theme Runtime QA
+
+A privacy-first static analyzer for Blogger XML themes. It inspects theme structure and surfaces diagnostic signals for widget identifiers, includable declarations, include references, repeated markup IDs, and selected Blogger data references.
+
+> **Important:** Version 0.1.0 performs static XML analysis in the browser. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. The project name describes the longer-term direction, not a capability claimed by this first release.
+
+## Features
+
+- Analyze an XML theme from a local file or pasted source.
+- Parse XML and validate the expected HTML root.
+- Count Blogger widgets, includable declarations, and include calls.
+- Detect repeated widget IDs and non-widget markup IDs.
+- Flag include references whose target does not appear in the theme.
+- Provide cautious review signals for Blogger data references outside a small common-root list.
+- Filter findings by severity.
+- Export the report as JSON or standalone HTML.
+- English and Arabic UI, including RTL layout.
+- Local-only file handling; the theme is not uploaded to a server.
+- No runtime dependencies or package installation.
+
+## Run
+
+Open `index.html` in a modern browser. Use a local web server if your browser restricts local script loading.
+
+Example:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+## Tests
+
+Requires Node.js 22 or later. No third-party test packages are required.
+
+```bash
+node tests/analyzer.test.js
+node tests/ui-smoke.test.js
+```
+
+## Current diagnostic checks
+
+| Check | Meaning |
+| --- | --- |
+| XML parser | Detects malformed XML and non-HTML roots |
+| Widget IDs | Reports duplicate IDs and missing IDs |
+| Widget types | Flags widgets without a type for manual review |
+| Includables | Checks missing IDs and repeated declarations |
+| Include calls | Flags names not declared in the theme and scope cases for review |
+| Markup IDs | Flags duplicate IDs on non-widget elements |
+| Data references | Emits informational review signals for roots outside a small common list |
+
+Findings are sorted by severity and source line when a line can be determined. Source positions are approximate: the browser DOM parser does not provide a standard source-location API, so the analyzer maps element names back to the XML text. Repeated tags can therefore produce imperfect line numbers.
+
+## Interpretation and limitations
+
+- A warning is not proof of a Blogger runtime failure.
+- Include declaration scope and data availability can depend on Blogger widget context. The analyzer intentionally asks for manual review rather than claiming full template-engine validation.
+- The common data-root list is deliberately small and heuristic; valid custom or context-specific data roots may be reported.
+- This version does not run a live-browser crawler, log into Blogger, emulate the Blogger server-side template engine, or validate every Blogger-specific XML construct.
+- A clean report does not guarantee that a theme renders correctly.
+
+## Project layout
+
+```text
+.
+├── assets/favicon.svg
+├── js/
+│   ├── analyzer.js
+│   └── app.js
+├── tests/
+│   ├── analyzer.test.js
+│   └── ui-smoke.test.js
+├── .github/workflows/ci.yml
+├── index.html
+├── styles.css
+├── README.md
+├── LICENSE
+└── .gitignore
+```
+
+## Privacy
+
+The XML file is processed in the browser. This version does not send theme contents to a remote service. Exported reports are generated locally from the analysis results.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Maintainer
+
+KERLION — https://www.kerlionvip.com

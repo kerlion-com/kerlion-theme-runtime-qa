@@ -1,0 +1,61 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../js/analyzer.js"),"utf8");
+const context={window:{},DOMParser:class{parseFromString(){return documentStub;}},TextEncoder,Date,Map,Set,Array,Error,TypeError,RangeError};
+let documentStub;
+vm.createContext(context);
+vm.runInContext(source,context);
+const api=context.window.KerlionThemeQA;
+
+function element(name,attributes={},children=[]){
+  const node={nodeName:name,localName:name.split(":").pop(),children,parentElement:null,getAttribute(k){return Object.hasOwn(attributes,k)?attributes[k]:null;},getElementsByTagName(tag){const out=[];const walk=n=>n.children.forEach(c=>{if(tag==="*"||c.localName===tag)out.push(c);walk(c);});walk(this);return out;},closest(tag){let n=this.parentElement;while(n){if(n.localName===tag)return n;n=n.parentElement;}return null;}};
+  children.forEach(c=>c.parentElement=node);return node;
+}
+function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
+function test(name,fn){fn();console.log("PASS "+name);}
+
+test("exports stable API",()=>{assert.equal(api.version,"0.1.0");assert.equal(typeof api.analyze,"function");});
+test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
+test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1),/5 MB/);});
+test("valid document summary counts widget declarations",()=>{
+ const inc=element("b:includable",{id:"main"});const widget=element("b:widget",{id:"Blog1",type:"Blog"},[inc]);const root=element("html",{},[element("body",{},[widget])]);setDoc(root);
+ const r=api.analyze("<html><body><b:widget id=\"Blog1\" type=\"Blog\"><b:includable id=\"main\"/></b:widget></body></html>");
+ assert.equal(r.summary.widgets,1);assert.equal(r.summary.includables,1);assert.equal(r.summary.findings,0);
+});
+test("does not assume every template needs includables",()=>{
+ const widget=element("b:widget",{id:"Header1",type:"Header"});setDoc(element("html",{},[widget]));
+ const r=api.analyze("<html><b:widget id=\"Header1\" type=\"Header\"/></html>");
+ assert.ok(r.findings.some(x=>x.code==="NO_INCLUDABLES"&&x.severity==="info"));
+});
+test("reports duplicate widget identifiers",()=>{
+ const w1=element("b:widget",{id:"Blog1",type:"Blog"});const w2=element("b:widget",{id:"Blog1",type:"Blog"});setDoc(element("html",{},[w1,w2]));
+ const r=api.analyze("<html><b:widget id=\"Blog1\"/><b:widget id=\"Blog1\"/></html>");
+ assert.ok(r.findings.some(x=>x.code==="DUPLICATE_WIDGET_ID"&&x.severity==="error"));
+});
+test("reports missing include target",()=>{
+ const call=element("b:include",{name:"missing"});const inc=element("b:includable",{id:"main"},[call]);const w=element("b:widget",{id:"Blog1",type:"Blog"},[inc]);setDoc(element("html",{},[w]));
+ const r=api.analyze("<html><b:widget id=\"Blog1\"><b:includable id=\"main\"><b:include name=\"missing\"/></b:includable></b:widget></html>");
+ assert.ok(r.findings.some(x=>x.code==="INCLUDE_TARGET_NOT_FOUND"));
+});
+test("reports duplicate non-widget markup IDs",()=>{
+ const a=element("div",{id:"content"});const b=element("main",{id:"content"});setDoc(element("html",{},[a,b]));
+ const r=api.analyze("<html><div id=\"content\"/><main id=\"content\"/></html>");
+ assert.ok(r.findings.some(x=>x.code==="DUPLICATE_MARKUP_ID"));
+});
+test("does not treat every data root as unknown",()=>{
+ setDoc(element("html",{}));
+ const r=api.analyze("<html><b:if cond='data:blog.url'><b:eval expr='data:post.title'/></b:if></html>");
+ assert.equal(r.findings.filter(x=>x.code==="DATA_REFERENCE_REVIEW").length,0);
+});
+test("reports review signal for unknown data root",()=>{
+ setDoc(element("html",{}));
+ const r=api.analyze("<html><b:eval expr='data:customThing.value'/></html>");
+ assert.ok(r.findings.some(x=>x.code==="DATA_REFERENCE_REVIEW"&&x.severity==="info"));
+});
+test("parser errors are surfaced",()=>{
+ context.DOMParser=class{parseFromString(){return {getElementsByTagName(){return [{textContent:"XML parsing error line 4: bad token"}]}}};
+ assert.throws(()=>api.analyze("<html>"),e=>e.line===4);
+});
+console.log("All analyzer tests passed.");
