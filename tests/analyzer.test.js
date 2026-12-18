@@ -96,7 +96,7 @@ test("parser errors are surfaced",()=>{
 test("reports widgets that are outside a section as informational",()=>{
  const widget=element("b:widget",{id:"Blog1",type:"Blog"});
  setDoc(element("html",{},[widget]));
- const r=api.analyze("<html><b:widget id=\\"Blog1\\" type=\\"Blog\\"/></html>");
+ const r=api.analyze("<html><b:widget id=\"Blog1\" type=\"Blog\"/></html>");
  const finding=r.findings.find(x=>x.code==="WIDGET_OUTSIDE_SECTION");
  assert.ok(finding);
  assert.equal(finding.severity,"info");
@@ -106,7 +106,7 @@ test("reports widgets that are outside a section as informational",()=>{
 test("reports empty sections without treating nested content as widgets",()=>{
  const section=element("b:section",{id:"sidebar",class:"sidebar"},[element("div",{})]);
  setDoc(element("html",{},[section]));
- const r=api.analyze("<html><b:section id=\\"sidebar\\" class=\\"sidebar\\"><div/></b:section></html>");
+ const r=api.analyze("<html><b:section id=\"sidebar\" class=\"sidebar\"><div/></b:section></html>");
  const finding=r.findings.find(x=>x.code==="EMPTY_SECTION_REVIEW");
  assert.ok(finding);
  assert.equal(finding.severity,"info");
@@ -117,7 +117,7 @@ test("does not report a section containing a nested widget as empty",()=>{
  const widget=element("b:widget",{id:"Blog1",type:"Blog"});
  const section=element("b:section",{id:"main",class:"main"},[widget]);
  setDoc(element("html",{},[section]));
- const r=api.analyze("<html><b:section id=\\"main\\"><b:widget id=\\"Blog1\\" type=\\"Blog\\"/></b:section></html>");
+ const r=api.analyze("<html><b:section id=\"main\"><b:widget id=\"Blog1\" type=\"Blog\"/></b:section></html>");
  assert.equal(r.findings.filter(x=>x.code==="EMPTY_SECTION_REVIEW").length,0);
  assert.equal(r.summary.widgetsOutsideSections,0);
 });
