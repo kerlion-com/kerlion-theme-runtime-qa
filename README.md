@@ -27,10 +27,10 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 
 ## Arabic developer guide
 
-The detailed Arabic usage guide is maintained on the KERLION website. It covers the tool's workflow, diagnostic categories, report exports, release history, and known limitations.
+Our Arabic developer guide explains how we use and maintain KERLION Theme Runtime QA. It covers the tool's workflow, diagnostic categories, report exports, release history, and known limitations.
 
-- [Read the Arabic developer guide](docs/README.ar.md)
-- [Open the full Arabic guide on KERLION](https://www.kerlionvip.com/2026/12/kerlion-blogger-theme-analyzer.html)
+- [Read our Arabic developer guide in this repository](docs/README.ar.md)
+- [Read the complete Arabic guide on the official KERLION website](https://www.kerlionvip.com/2026/12/kerlion-blogger-theme-analyzer.html)
 
 ## Run
 
@@ -93,6 +93,8 @@ Findings are sorted by severity and source line. The analyzer maps parsed elemen
 ├── tests/
 │   ├── analyzer.test.js
 │   └── ui-smoke.test.js
+├── docs/
+│   └── README.ar.md
 ├── .github/workflows/ci.yml
 ├── index.html
 ├── styles.css
