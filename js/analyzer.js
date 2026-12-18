@@ -178,7 +178,8 @@
     if (sections.length && !bSections.length) addFinding(findings, "info", "SECTION_CLASS_REVIEW", "Review section classes",
       "Sections were found without class attributes. Check whether these sections are intentionally unstyled or are expected to be targeted by layout rules.", 1);
 
-    const severityOrder = { error: 0, warning: 1, info: 2 };\n    findings.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity] || (a.line || 0) - (b.line || 0));
+    const severityOrder = { error: 0, warning: 1, info: 2 };
+    findings.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity] || (a.line || 0) - (b.line || 0));
     return {
       tool: "KERLION Theme Runtime QA",
       version: VERSION,
