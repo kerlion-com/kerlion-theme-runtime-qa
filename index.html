@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A focused static analyzer for Blogger XML themes. Inspect widgets, includables, data references, duplicate IDs, and structural risks locally.">
+  <title>KERLION Theme Runtime QA</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="js/analyzer.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="KERLION Theme Runtime QA home"><span class="brand-mark">K</span><span>KERLION <b>THEME QA</b></span></a>
+    <div class="top-actions">
+      <span class="local-badge"><i></i><span data-i18n="local">LOCAL ANALYSIS</span></span>
+      <button id="languageToggle" class="button button-quiet" type="button" aria-label="Switch language">العربية</button>
+      <button id="themeToggle" class="button button-quiet icon-only" type="button" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">BLOGGER THEME DIAGNOSTICS</p>
+      <h1 data-i18n="title">Find theme issues before they reach your readers.</h1>
+      <p class="hero-copy" data-i18n="subtitle">Analyze a Blogger XML theme locally. Get clear, actionable findings about structure, widgets, includables, references, and common markup risks.</p>
+      <div class="hero-tags"><span>XML</span><span>Blogger</span><span>Privacy-first</span><span>MIT</span></div>
+    </section>
+
+    <section class="workspace panel" aria-labelledby="analyzeTitle">
+      <div class="panel-head">
+        <div><p class="eyebrow" data-i18n="step">ANALYSIS INPUT</p><h2 id="analyzeTitle" data-i18n="inputTitle">Choose your Blogger theme</h2></div>
+        <span class="step-count">01 / 02</span>
+      </div>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop a Blogger XML theme file">
+        <div class="upload-icon">↑</div>
+        <strong data-i18n="dropTitle">Drop your theme XML file here</strong>
+        <span data-i18n="dropDesc">or choose a file from your device</span>
+        <button id="chooseFile" class="button button-secondary" type="button" data-i18n="browse">Browse XML file</button>
+        <input id="fileInput" type="file" accept=".xml,text/xml,application/xml" hidden>
+        <small data-i18n="localHint">Your file stays in this browser. It is not uploaded.</small>
+      </div>
+      <div class="or-divider"><span data-i18n="orPaste">OR PASTE XML CONTENT</span></div>
+      <label class="field-label" for="xmlInput" data-i18n="xmlLabel">Blogger theme XML</label>
+      <textarea id="xmlInput" class="code-input" spellcheck="false" placeholder="Paste the complete XML theme here…" data-i18n-placeholder="xmlPlaceholder"></textarea>
+      <div class="input-footer">
+        <span id="inputMeta" class="muted" data-i18n="noInput">No theme loaded</span>
+        <button id="analyzeButton" class="button button-primary" type="button" disabled><span data-i18n="analyze">Analyze theme</span><span aria-hidden="true"> →</span></button>
+      </div>
+      <p id="inputError" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="results-head">
+        <div><p class="eyebrow" data-i18n="report">ANALYSIS REPORT</p><h2 data-i18n="reportTitle">Theme diagnostics</h2><p id="reportMeta" class="muted"></p></div>
+        <div class="report-actions"><button id="exportJson" class="button button-secondary" type="button" data-i18n="exportJson">Export JSON</button><button id="exportHtml" class="button button-secondary" type="button" data-i18n="exportHtml">Save report</button></div>
+      </div>
+      <div class="score-grid">
+        <article class="score-card"><span data-i18n="totalFindings">TOTAL FINDINGS</span><strong id="totalCount">0</strong><small data-i18n="allRules">Across enabled checks</small></article>
+        <article class="score-card"><span data-i18n="errors">ERRORS</span><strong id="errorCount" class="tone-error">0</strong><small data-i18n="reviewFirst">Review these first</small></article>
+        <article class="score-card"><span data-i18n="warnings">WARNINGS</span><strong id="warningCount" class="tone-warning">0</strong><small data-i18n="potentialIssues">Potential issues</small></article>
+        <article class="score-card"><span data-i18n="info">NOTES</span><strong id="infoCount" class="tone-info">0</strong><small data-i18n="observations">Useful observations</small></article>
+      </div>
+      <div class="filter-row">
+        <div id="filterButtons" class="filter-buttons" aria-label="Filter findings">
+          <button class="filter active" data-filter="all" type="button" data-i18n="all">All</button>
+          <button class="filter" data-filter="error" type="button" data-i18n="errors">Errors</button>
+          <button class="filter" data-filter="warning" type="button" data-i18n="warnings">Warnings</button>
+          <button class="filter" data-filter="info" type="button" data-i18n="info">Notes</button>
+        </div>
+        <span id="visibleCount" class="muted"></span>
+      </div>
+      <div id="findingList" class="finding-list"></div>
+      <div class="scope-note"><strong data-i18n="scopeTitle">Important scope note</strong><p data-i18n="scopeText">This is static XML analysis. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. Findings are diagnostic signals, not a guarantee that a theme is broken.</p></div>
+      <button id="newAnalysis" class="button button-quiet new-analysis" type="button" data-i18n="newAnalysis">Analyze another theme</button>
+    </section>
+
+    <section class="capabilities">
+      <div><p class="eyebrow" data-i18n="whatChecks">WHAT THIS VERSION CHECKS</p><h2 data-i18n="checksTitle">Focused checks, honest results.</h2></div>
+      <div class="cap-grid">
+        <article><span class="cap-icon">⌘</span><h3 data-i18n="capXml">XML integrity</h3><p data-i18n="capXmlDesc">Malformed XML, parser errors, and root element checks.</p></article>
+        <article><span class="cap-icon">▦</span><h3 data-i18n="capWidgets">Widget structure</h3><p data-i18n="capWidgetsDesc">Widget IDs, types, duplicate IDs, and includable declarations.</p></article>
+        <article><span class="cap-icon">↗</span><h3 data-i18n="capRefs">References</h3><p data-i18n="capRefsDesc">Missing include targets and suspicious Blogger data references.</p></article>
+        <article><span class="cap-icon">◇</span><h3 data-i18n="capMarkup">Markup signals</h3><p data-i18n="capMarkupDesc">Duplicate HTML IDs and common structural warning signs.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><span>KERLION Theme Runtime QA</span><span data-i18n="footer">Built for Blogger theme developers · MIT License</span></footer>
+</body>
+</html>
