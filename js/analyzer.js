@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.1.0";
+  const VERSION = "0.2.0";
   const KNOWN_BLOGGER_DATA_ROOTS = new Set([
     "blog", "posts", "post", "page", "pages", "comments", "comment",
     "labels", "label", "search", "view", "widgets", "messages"
@@ -22,6 +22,137 @@
       if (source.charCodeAt(i) === 10) line += 1;
     }
     return line;
+  }
+
+  // Tokenize opening tags without mistaking markup-like text inside comments,
+  // CDATA blocks, processing instructions, or declarations for real elements.
+  function collectStartTags(source) {
+    const tags = [];
+    let index = 0;
+    let line = 1;
+
+    function advance(end) {
+      for (; index < end; index += 1) {
+        if (source.charCodeAt(index) === 10) line += 1;
+      }
+    }
+
+    function skipThrough(terminator) {
+      const found = source.indexOf(terminator, index + terminator.length);
+      advance(found === -1 ? source.length : found + terminator.length);
+    }
+
+    while (index < source.length) {
+      if (source[index] !== "<") {
+        advance(index + 1);
+        continue;
+      }
+
+      if (source.startsWith("<!--", index)) {
+        skipThrough("-->");
+        continue;
+      }
+      if (source.startsWith("<![CDATA[", index)) {
+        skipThrough("]]>");
+        continue;
+      }
+      if (source.startsWith("<?", index)) {
+        skipThrough("?>");
+        continue;
+      }
+
+      if (source.startsWith("<!", index)) {
+        let cursor = index + 2;
+        let quote = null;
+        let bracketDepth = 0;
+        while (cursor < source.length) {
+          const character = source[cursor];
+          if (quote) {
+            if (character === quote) quote = null;
+          } else if (character === '"' || character === "'") {
+            quote = character;
+          } else if (character === "[") {
+            bracketDepth += 1;
+          } else if (character === "]" && bracketDepth > 0) {
+            bracketDepth -= 1;
+          } else if (character === ">" && bracketDepth === 0) {
+            cursor += 1;
+            break;
+          }
+          cursor += 1;
+        }
+        advance(cursor);
+        continue;
+      }
+
+      if (source.startsWith("</", index)) {
+        const end = source.indexOf(">", index + 2);
+        advance(end === -1 ? source.length : end + 1);
+        continue;
+      }
+
+      const start = index;
+      const startLine = line;
+      let cursor = index + 1;
+      while (cursor < source.length && !/[\s/>]/.test(source[cursor])) cursor += 1;
+      const name = source.slice(index + 1, cursor);
+
+      if (!name) {
+        advance(index + 1);
+        continue;
+      }
+
+      let quote = null;
+      while (cursor < source.length) {
+        const character = source[cursor];
+        if (quote) {
+          if (character === quote) quote = null;
+        } else if (character === '"' || character === "'") {
+          quote = character;
+        } else if (character === ">") {
+          cursor += 1;
+          break;
+        }
+        cursor += 1;
+      }
+
+      tags.push({ name, index: start, line: startLine });
+      advance(cursor);
+    }
+
+    return tags;
+  }
+
+  function mapElementLocations(source, elements) {
+    const tags = collectStartTags(source);
+    const locations = new WeakMap();
+    let cursor = 0;
+
+    for (const element of elements) {
+      const expectedName = element.nodeName;
+      while (cursor < tags.length && tags[cursor].name !== expectedName) cursor += 1;
+      if (cursor < tags.length) {
+        locations.set(element, tags[cursor]);
+        cursor += 1;
+      }
+    }
+
+    return locations;
+  }
+
+  function nearestAncestor(node, expectedLocalName) {
+    let current = node && node.parentElement;
+    while (current) {
+      if (localName(current) === expectedLocalName) return current;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  function maskXmlComments(source) {
+    return source.replace(/<!--[\s\S]*?-->/g, comment =>
+      comment.replace(/[^\r\n]/g, " ")
+    );
   }
 
   function addFinding(list, severity, code, title, message, line, evidence) {
@@ -58,17 +189,25 @@
     const doc = parseXml(source);
     const findings = [];
     const elements = Array.from(doc.getElementsByTagName("*"));
+    const locations = mapElementLocations(source, elements);
+    const sourceLine = node => {
+      const location = locations.get(node);
+      return location ? location.line : null;
+    };
     const widgets = elements.filter(node => localName(node) === "widget");
     const includables = elements.filter(node => localName(node) === "includable");
     const includeCalls = elements.filter(node => localName(node) === "include");
     const widgetIds = new Map();
     const includableIds = new Map();
+    const includablesByScope = new Map();
+    const widgetScopeIds = new Map();
     const htmlIds = new Map();
 
     for (const widget of widgets) {
       const id = attr(widget, "id");
       const type = attr(widget, "type");
-      const line = lineAt(source, source.indexOf("<" + widget.nodeName));
+      const line = sourceLine(widget);
+
       if (!id) {
         addFinding(findings, "warning", "WIDGET_ID_MISSING", "Widget without an ID",
           "A Blogger widget normally declares an id attribute. Verify whether this element is an intentional custom construct.", line);
@@ -80,58 +219,72 @@
         addFinding(findings, "warning", "WIDGET_TYPE_MISSING", "Widget without a type",
           "The widget has no type attribute. Confirm that it is valid for the Blogger theme format you target.", line, id || null);
       }
+
+      const localIds = new Set();
+      for (const child of Array.from(widget.getElementsByTagName("*"))) {
+        if (localName(child) === "includable") {
+          const childId = attr(child, "id");
+          if (childId) localIds.add(childId);
+        }
+      }
+      widgetScopeIds.set(widget, localIds);
     }
 
     for (const [id, lines] of widgetIds) {
-      if (lines.length > 1) addFinding(findings, "error", "DUPLICATE_WIDGET_ID", "Duplicate widget ID",
-        "More than one widget uses the same ID. Widget IDs should be unique within the theme.", lines[1], id);
+      if (lines.length > 1) {
+        addFinding(findings, "error", "DUPLICATE_WIDGET_ID", "Duplicate widget ID",
+          "More than one widget uses the same ID. Widget IDs should be unique within the theme.", lines[1], id);
+      }
     }
 
     for (const inc of includables) {
       const id = attr(inc, "id");
-      const line = lineAt(source, source.indexOf("<" + inc.nodeName));
+      const line = sourceLine(inc);
       if (!id) {
         addFinding(findings, "warning", "INCLUDABLE_ID_MISSING", "Includable without an ID",
           "An includable declaration has no id attribute and cannot be reliably targeted by an include call.", line);
         continue;
       }
+
       if (!includableIds.has(id)) includableIds.set(id, []);
-      includableIds.get(id).push({ line, widget: inc.parentElement && localName(inc.parentElement) === "widget" ? attr(inc.parentElement, "id") : null });
+      includableIds.get(id).push({ line, widget: nearestAncestor(inc, "widget") });
+
+      // Includable identifiers are scoped to their widget. Reusing "main" in
+      // another widget is normal and must not be reported as a duplicate.
+      const scope = nearestAncestor(inc, "widget") || doc.documentElement;
+      if (!includablesByScope.has(scope)) includablesByScope.set(scope, new Map());
+      const scopedIds = includablesByScope.get(scope);
+      if (!scopedIds.has(id)) scopedIds.set(id, []);
+      scopedIds.get(id).push(line);
     }
 
-    for (const [id, declarations] of includableIds) {
-      if (declarations.length > 1) addFinding(findings, "warning", "DUPLICATE_INCLUDABLE_ID", "Repeated includable ID",
-        "The same includable ID is declared more than once. Check its containing widgets and intended include scope.", declarations[1].line, id);
-    }
-
-    const widgetScopes = new Map();
-    for (const widget of widgets) {
-      const id = attr(widget, "id");
-      if (id) {
-        const local = Array.from(widget.getElementsByTagName("*"))
-          .filter(node => localName(node) === "includable")
-          .map(node => attr(node, "id")).filter(Boolean);
-        widgetScopes.set(id, new Set(local));
+    for (const scopedIds of includablesByScope.values()) {
+      for (const [id, lines] of scopedIds) {
+        if (lines.length > 1) {
+          addFinding(findings, "warning", "DUPLICATE_INCLUDABLE_ID", "Repeated includable ID",
+            "The same includable ID is declared more than once inside the same widget scope.", lines[1], id);
+        }
       }
     }
 
     for (const call of includeCalls) {
       const name = attr(call, "name");
-      const line = lineAt(source, source.indexOf("<" + call.nodeName));
+      const line = sourceLine(call);
       if (!name) {
         addFinding(findings, "warning", "INCLUDE_NAME_MISSING", "Include call without a name",
           "An include element has no name attribute, so its target cannot be checked.", line);
         continue;
       }
-      const parentWidget = call.parentElement && call.parentElement.closest ? call.parentElement.closest("widget") : null;
-      const scopeId = parentWidget ? attr(parentWidget, "id") : null;
-      const localIds = scopeId ? widgetScopes.get(scopeId) : null;
+
+      const ownerWidget = nearestAncestor(call, "widget");
+      const localIds = ownerWidget ? widgetScopeIds.get(ownerWidget) : null;
       const globallyDeclared = includableIds.has(name);
       const locallyDeclared = localIds && localIds.has(name);
+
       if (!globallyDeclared) {
         addFinding(findings, "warning", "INCLUDE_TARGET_NOT_FOUND", "Include target not found",
           "No includable with this ID was found in the theme. Confirm whether the target is injected or declared through another supported mechanism.", line, name);
-      } else if (scopeId && !locallyDeclared) {
+      } else if (ownerWidget && !locallyDeclared) {
         addFinding(findings, "info", "INCLUDE_SCOPE_REVIEW", "Review includable scope",
           "The target exists in the theme, but not inside the current widget. Verify that the include call can resolve it in this widget scope.", line, name);
       }
@@ -141,45 +294,48 @@
     for (const node of allIdNodes) {
       if (localName(node) === "widget" || localName(node) === "includable") continue;
       const id = attr(node, "id");
-      const line = lineAt(source, source.indexOf("<" + node.nodeName));
+      const line = sourceLine(node);
       if (!htmlIds.has(id)) htmlIds.set(id, []);
       htmlIds.get(id).push(line);
     }
     for (const [id, lines] of htmlIds) {
-      if (lines.length > 1) addFinding(findings, "warning", "DUPLICATE_MARKUP_ID", "Duplicate markup ID",
-        "Multiple non-widget elements use the same id attribute. This can make selectors and scripts target the wrong element.", lines[1], id);
-    }
-
-    const dataRefs = [];
-    const dataPattern = /\bdata:([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g;
-    let match;
-    while ((match = dataPattern.exec(source)) !== null) {
-      const parts = match[1].split(".");
-      if (parts.length > 1 && !KNOWN_BLOGGER_DATA_ROOTS.has(parts[0])) {
-        dataRefs.push({ value: match[0], line: lineAt(source, match.index) });
+      if (lines.length > 1) {
+        addFinding(findings, "warning", "DUPLICATE_MARKUP_ID", "Duplicate markup ID",
+          "Multiple non-widget elements use the same id attribute. This can make selectors and scripts target the wrong element.", lines[1], id);
       }
     }
-    const uniqueRefs = new Map();
-    for (const ref of dataRefs) {
-      const key = ref.value + ":" + ref.line;
-      if (!uniqueRefs.has(key)) uniqueRefs.set(key, ref);
-    }
-    for (const ref of uniqueRefs.values()) {
-      addFinding(findings, "info", "DATA_REFERENCE_REVIEW", "Review Blogger data reference",
-        "This reference uses a data root not recognized by the analyzer's small common-root list. It may be valid in context; verify it against the widget's available data scope.", ref.line, ref.value);
+
+    const searchableSource = maskXmlComments(source);
+    const dataPattern = /\bdata:([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g;
+    let match;
+    while ((match = dataPattern.exec(searchableSource)) !== null) {
+      const parts = match[1].split(".");
+      if (parts.length > 1 && !KNOWN_BLOGGER_DATA_ROOTS.has(parts[0])) {
+        addFinding(findings, "info", "DATA_REFERENCE_REVIEW", "Review Blogger data reference",
+          "This reference uses a data root not recognized by the analyzer's small common-root list. It may be valid in context; verify it against the widget's available data scope.",
+          lineAt(source, match.index), match[0]);
+      }
     }
 
     const sections = elements.filter(node => localName(node) === "section");
-    const bSections = elements.filter(node => localName(node) === "section" && attr(node, "class"));
-    if (!widgets.length) addFinding(findings, "warning", "NO_WIDGETS_FOUND", "No Blogger widgets detected",
-      "No b:widget elements were found. Confirm this is a complete Blogger theme rather than a partial template fragment.", 1);
-    if (!includables.length) addFinding(findings, "info", "NO_INCLUDABLES", "No includable declarations found",
-      "No b:includable declarations were detected. This may be intentional for a minimal theme.", 1);
-    if (sections.length && !bSections.length) addFinding(findings, "info", "SECTION_CLASS_REVIEW", "Review section classes",
-      "Sections were found without class attributes. Check whether these sections are intentionally unstyled or are expected to be targeted by layout rules.", 1);
+    const sectionsWithoutClass = sections.filter(node => !attr(node, "class"));
+    if (!widgets.length) {
+      addFinding(findings, "warning", "NO_WIDGETS_FOUND", "No Blogger widgets detected",
+        "No b:widget elements were found. Confirm this is a complete Blogger theme rather than a partial template fragment.", 1);
+    }
+    if (!includables.length) {
+      addFinding(findings, "info", "NO_INCLUDABLES", "No includable declarations found",
+        "No b:includable declarations were detected. This may be intentional for a minimal theme.", 1);
+    }
+    if (sections.length && sectionsWithoutClass.length === sections.length) {
+      addFinding(findings, "info", "SECTION_CLASS_REVIEW", "Review section classes",
+        "All detected sections are missing class attributes. Check whether this is intentional or whether your styling expects section classes.",
+        sourceLine(sectionsWithoutClass[0]));
+    }
 
     const severityOrder = { error: 0, warning: 1, info: 2 };
     findings.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity] || (a.line || 0) - (b.line || 0));
+
     return {
       tool: "KERLION Theme Runtime QA",
       version: VERSION,
@@ -190,9 +346,9 @@
         includables: includables.length,
         includeCalls: includeCalls.length,
         findings: findings.length,
-        errors: findings.filter(x => x.severity === "error").length,
-        warnings: findings.filter(x => x.severity === "warning").length,
-        info: findings.filter(x => x.severity === "info").length
+        errors: findings.filter(item => item.severity === "error").length,
+        warnings: findings.filter(item => item.severity === "warning").length,
+        info: findings.filter(item => item.severity === "info").length
       },
       findings
     };
