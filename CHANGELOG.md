@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0] - In development
+
+- Added an accessibility review signal for images missing an `alt` attribute, while respecting empty alt text for decorative images and explicitly hidden/presentational images.
+- Added Arabic localization, image summary counts, and regression tests.
+
+
 ## [0.4.0] - 2026-12-18
 
 - Added informational checks for widgets outside detected `b:section` elements and sections without detected widgets.
