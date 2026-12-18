@@ -18,7 +18,7 @@ function test(name,fn){fn();console.log("PASS "+name);}
 
 test("exports stable API",()=>{assert.equal(api.version,"0.1.0");assert.equal(typeof api.analyze,"function");});
 test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
-test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1));});
+test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1)),/5 MB/);});
 test("valid document summary counts widget declarations",()=>{
  const inc=element("b:includable",{id:"main"});const widget=element("b:widget",{id:"Blog1",type:"Blog"},[inc]);const root=element("html",{},[element("body",{},[widget])]);setDoc(root);
  const r=api.analyze("<html><body><b:widget id=\"Blog1\" type=\"Blog\"><b:includable id=\"main\"/></b:widget></body></html>");
