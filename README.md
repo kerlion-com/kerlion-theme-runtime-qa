@@ -3,13 +3,14 @@
 ![KERLION Theme Runtime QA — Project Banner](assets/KERLION%20Theme%20Runtime%20QA%20v0.1.0.png)
 
 
-A privacy-first static analyzer for Blogger XML themes. It inspects theme structure and surfaces diagnostic signals for widget identifiers, includable declarations, include references, repeated markup IDs, and selected Blogger data references.
+A privacy-first static analyzer for Blogger XML themes. It inspects widget identifiers, widget-scoped includables, include references, repeated markup IDs, and selected Blogger data references — entirely in your browser.
 
-> **Important:** Version 0.1.0 performs static XML analysis in the browser. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. The project name describes the longer-term direction, not a capability claimed by this first release.
+> **Important:** Version 0.2.0 performs static XML analysis in the browser. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. The project name describes the longer-term direction, not a capability claimed by this first release.
 
 ## Features
 
 - Analyze an XML theme from a local file or pasted source.
+- Load a built-in demo theme to explore the checks without preparing a file.
 - Parse XML and validate the expected HTML root.
 - Count Blogger widgets, includable declarations, and include calls.
 - Detect repeated widget IDs and non-widget markup IDs.
@@ -49,17 +50,17 @@ node tests/ui-smoke.test.js
 | XML parser | Detects malformed XML and non-HTML roots |
 | Widget IDs | Reports duplicate IDs and missing IDs |
 | Widget types | Flags widgets without a type for manual review |
-| Includables | Checks missing IDs and repeated declarations |
+| Includables | Checks missing IDs and repeated declarations within the same widget scope |
 | Include calls | Flags names not declared in the theme and scope cases for review |
 | Markup IDs | Flags duplicate IDs on non-widget elements |
 | Data references | Emits informational review signals for roots outside a small common list |
 
-Findings are sorted by severity and source line when a line can be determined. Source positions are approximate: the browser DOM parser does not provide a standard source-location API, so the analyzer maps element names back to the XML text. Repeated tags can therefore produce imperfect line numbers.
+Findings are sorted by severity and source line. The analyzer maps parsed elements to XML start tags in document order, while ignoring comments, CDATA blocks, and declarations. This improves line reporting for repeated tag names; line locations remain best-effort when a browser parser normalizes unusual markup.
 
 ## Interpretation and limitations
 
 - A warning is not proof of a Blogger runtime failure.
-- Include declaration scope and data availability can depend on Blogger widget context. The analyzer intentionally asks for manual review rather than claiming full template-engine validation.
+- Includable IDs are checked within their containing widget because names may legitimately repeat across separate widgets. Include declaration scope and data availability can still depend on Blogger widget context; uncertain cases remain informational review signals.
 - The common data-root list is deliberately small and heuristic; valid custom or context-specific data roots may be reported.
 - This version does not run a live-browser crawler, log into Blogger, emulate the Blogger server-side template engine, or validate every Blogger-specific XML construct.
 - A clean report does not guarantee that a theme renders correctly.
@@ -87,7 +88,7 @@ Findings are sorted by severity and source line when a line can be determined. S
 
 ## Privacy
 
-The XML file is processed in the browser. This version does not send theme contents to a remote service. Exported reports are generated locally from the analysis results.
+The XML file is processed in the browser. Theme contents are not uploaded or sent to a remote service. The interface uses system font stacks and does not request third-party web fonts. Exported reports are generated locally from the analysis results.
 
 ## License
 
