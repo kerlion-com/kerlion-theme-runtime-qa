@@ -1,6 +1,13 @@
 # Changelog
 
-## [0.5.0] - In development
+## [0.5.1] - In development
+
+- Fixed a JavaScript syntax error in the demo XML string that prevented the application script from loading and disabled all interface interactions.
+- Added JavaScript syntax validation to CI so parse errors are caught before merge.
+- Added a linked KERLION footer with Arabic and English copyright text.
+
+
+## [0.5.0] - 2026-12-18
 
 - Added an accessibility review signal for images missing an `alt` attribute, while respecting empty alt text for decorative images and explicitly hidden/presentational images.
 - Added Arabic localization, image summary counts, and regression tests.
