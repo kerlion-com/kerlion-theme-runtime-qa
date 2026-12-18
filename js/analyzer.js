@@ -317,7 +317,7 @@
 
     for (const image of imagesMissingAlt) {
       addFinding(findings, "warning", "IMAGE_ALT_MISSING", "Image missing alt text",
-        "This image has no alt attribute. Add a concise text alternative, or use alt=\\"\\" when the image is decorative.",
+        "This image has no alt attribute. Add a concise text alternative, or use an empty alt attribute when the image is decorative.",
         sourceLine(image), attr(image, "src") || attr(image, "id"));
     }
 
@@ -408,7 +408,8 @@
         localResources: resourceSeen.size,
         sections: sections.length,
         widgetsOutsideSections: widgetsOutsideSection.length,
-        sectionsWithoutWidgets: sectionsWithoutWidgets.length,\n        images: images.length,\n        imagesMissingAlt: imagesMissingAlt.length
+        sectionsWithoutWidgets: sectionsWithoutWidgets.length,
+        images: images.length,\n        imagesMissingAlt: imagesMissingAlt.length
       },
       findings
     };
