@@ -16,7 +16,7 @@ function element(name,attributes={},children=[]){
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
 function test(name,fn){fn();console.log("PASS "+name);}
 
-test("exports v0.2.0 API",()=>{assert.equal(api.version,"0.3.0");assert.equal(typeof api.analyze,"function");});
+test("exports v0.4.0 API",()=>{assert.equal(api.version,"0.4.0");assert.equal(typeof api.analyze,"function");});
 test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
 test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1)),/5 MB/);});
 test("valid document summary counts widget declarations",()=>{
@@ -92,4 +92,34 @@ test("parser errors are surfaced",()=>{
  context.DOMParser=class{parseFromString(){return {getElementsByTagName(){return [{textContent:"XML parsing error line 4: bad token"}]}};}};
  assert.throws(()=>api.analyze("<html>"),e=>e.line===4);
 });
+
+test("reports widgets that are outside a section as informational",()=>{
+ const widget=element("b:widget",{id:"Blog1",type:"Blog"});
+ setDoc(element("html",{},[widget]));
+ const r=api.analyze("<html><b:widget id=\\"Blog1\\" type=\\"Blog\\"/></html>");
+ const finding=r.findings.find(x=>x.code==="WIDGET_OUTSIDE_SECTION");
+ assert.ok(finding);
+ assert.equal(finding.severity,"info");
+ assert.equal(finding.evidence,"Blog1");
+ assert.equal(r.summary.widgetsOutsideSections,1);
+});
+test("reports empty sections without treating nested content as widgets",()=>{
+ const section=element("b:section",{id:"sidebar",class:"sidebar"},[element("div",{})]);
+ setDoc(element("html",{},[section]));
+ const r=api.analyze("<html><b:section id=\\"sidebar\\" class=\\"sidebar\\"><div/></b:section></html>");
+ const finding=r.findings.find(x=>x.code==="EMPTY_SECTION_REVIEW");
+ assert.ok(finding);
+ assert.equal(finding.severity,"info");
+ assert.equal(finding.evidence,"sidebar");
+ assert.equal(r.summary.sectionsWithoutWidgets,1);
+});
+test("does not report a section containing a nested widget as empty",()=>{
+ const widget=element("b:widget",{id:"Blog1",type:"Blog"});
+ const section=element("b:section",{id:"main",class:"main"},[widget]);
+ setDoc(element("html",{},[section]));
+ const r=api.analyze("<html><b:section id=\\"main\\"><b:widget id=\\"Blog1\\" type=\\"Blog\\"/></b:section></html>");
+ assert.equal(r.findings.filter(x=>x.code==="EMPTY_SECTION_REVIEW").length,0);
+ assert.equal(r.summary.widgetsOutsideSections,0);
+});
+
 console.log("All analyzer tests passed.");
