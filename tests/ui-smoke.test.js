@@ -42,3 +42,9 @@ assert.match(readme,/official KERLION website/);
 const workflow=fs.readFileSync(path.join(__dirname,"../.github/workflows/ci.yml"),"utf8");
 assert.match(workflow,/assets docs \.github/);
 console.log("PASS Arabic developer documentation and source archive checks");
+
+assert.doesNotThrow(()=>new Function(app),"app.js must parse before the browser can bind UI events");
+assert.match(html,/<a class="footer-brand" href="https:\/\/www\.kerlionvip\.com\/" target="_blank"/);
+assert.match(app,/© 2026 KERLION/);
+assert.match(app,/تم التصميم والتطوير بواسطة KERLION/);
+console.log("PASS application syntax and KERLION footer checks");
