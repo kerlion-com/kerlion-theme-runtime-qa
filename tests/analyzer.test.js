@@ -22,7 +22,7 @@ test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1
 test("valid document summary counts widget declarations",()=>{
  const inc=element("b:includable",{id:"main"});const widget=element("b:widget",{id:"Blog1",type:"Blog"},[inc]);const root=element("html",{},[element("body",{},[widget])]);setDoc(root);
  const r=api.analyze("<html><body><b:widget id=\"Blog1\" type=\"Blog\"><b:includable id=\"main\"/></b:widget></body></html>");
- assert.equal(r.summary.widgets,1);assert.equal(r.summary.includables,1);assert.equal(r.summary.findings,0);
+ assert.equal(r.summary.widgets,1);assert.equal(r.summary.includables,1);assert.equal(r.summary.widgetsOutsideSections,1);assert.equal(r.findings.filter(x=>x.code==="WIDGET_OUTSIDE_SECTION").length,1);
 });
 test("does not assume every template needs includables",()=>{
  const widget=element("b:widget",{id:"Header1",type:"Header"});setDoc(element("html",{},[widget]));
