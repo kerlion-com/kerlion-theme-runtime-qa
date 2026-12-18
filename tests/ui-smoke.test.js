@@ -38,7 +38,7 @@ assert.match(guide,/releases\/latest/);
 assert.match(guide,/Static Analysis|التحليل الثابت/);
 const readme=fs.readFileSync(path.join(__dirname,"../README.md"),"utf8");
 assert.match(readme,/docs\/README\.ar\.md/);
-assert.match(readme,/official KERLION website/);
+assert.match(readme,/Read our Arabic developer guide in this repository/);
 const workflow=fs.readFileSync(path.join(__dirname,"../.github/workflows/ci.yml"),"utf8");
 assert.match(workflow,/assets docs \.github/);
 console.log("PASS Arabic developer documentation and source archive checks");
