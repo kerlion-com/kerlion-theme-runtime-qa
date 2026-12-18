@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.3.0";
+  const VERSION = "0.4.0";
   const KNOWN_BLOGGER_DATA_ROOTS = new Set([
     "blog", "posts", "post", "page", "pages", "comments", "comment",
     "labels", "label", "search", "view", "widgets", "messages"
@@ -337,6 +337,28 @@
 
     const sections = elements.filter(node => localName(node) === "section");
     const sectionsWithoutClass = sections.filter(node => !attr(node, "class"));
+    const widgetSectionCounts = new Map();
+    const widgetsOutsideSection = widgets.filter(widget => !nearestAncestor(widget, "section"));
+    const sectionsWithoutWidgets = sections.filter(section =>
+      !Array.from(section.getElementsByTagName("*")).some(node => localName(node) === "widget")
+    );
+
+    for (const widget of widgets) {
+      const section = nearestAncestor(widget, "section");
+      if (section) widgetSectionCounts.set(section, (widgetSectionCounts.get(section) || 0) + 1);
+    }
+
+    for (const widget of widgetsOutsideSection) {
+      addFinding(findings, "info", "WIDGET_OUTSIDE_SECTION", "Review widget outside section",
+        "This widget is not nested inside a detected b:section. Confirm whether this structure is intentional and supported by the Blogger theme context.",
+        sourceLine(widget), attr(widget, "id"));
+    }
+
+    for (const section of sectionsWithoutWidgets) {
+      addFinding(findings, "info", "EMPTY_SECTION_REVIEW", "Review section without widgets",
+        "This section contains no detected b:widget elements. Confirm whether the empty section is intentional.",
+        sourceLine(section), attr(section, "id"));
+    }
     if (!widgets.length) {
       addFinding(findings, "warning", "NO_WIDGETS_FOUND", "No Blogger widgets detected",
         "No b:widget elements were found. Confirm this is a complete Blogger theme rather than a partial template fragment.", 1);
@@ -367,7 +389,10 @@
         errors: findings.filter(item => item.severity === "error").length,
         warnings: findings.filter(item => item.severity === "warning").length,
         info: findings.filter(item => item.severity === "info").length,
-        localResources: resourceSeen.size
+        localResources: resourceSeen.size,
+        sections: sections.length,
+        widgetsOutsideSections: widgetsOutsideSection.length,
+        sectionsWithoutWidgets: sectionsWithoutWidgets.length
       },
       findings
     };

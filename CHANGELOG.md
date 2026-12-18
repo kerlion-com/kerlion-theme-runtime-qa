@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0] - Development
+
+- Added informational checks for widgets outside detected `b:section` elements and sections without detected widgets.
+- Added section relationship counts to the analysis summary and regression tests for nested and empty structures.
+
+
 ## [0.3.0] - Development
 
 - Added informational review findings for relative `href`, `src`, and `poster` resource paths.
