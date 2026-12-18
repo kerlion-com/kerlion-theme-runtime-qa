@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - Development
+
+- Added informational review findings for relative `href`, `src`, and `poster` resource paths.
+- Explicitly skips remote URLs, fragments, data URLs, and dynamic/template-like values; no network requests are made.
+- Added Arabic localization and automated tests for local resource diagnostics.
+
+
 ## [0.2.0] - Development
 
 - Improved XML source line mapping by tracking opening tags in document order and skipping comments, CDATA, and declarations.
