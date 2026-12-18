@@ -30,7 +30,6 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 Our Arabic developer guide explains how we use and maintain KERLION Theme Runtime QA. It covers the tool's workflow, diagnostic categories, report exports, release history, and known limitations.
 
 - [Read our Arabic developer guide in this repository](docs/README.ar.md)
-- [Read the complete Arabic guide on the official KERLION website](https://www.kerlionvip.com/2026/12/kerlion-blogger-theme-analyzer.html)
 
 ## Run
 
