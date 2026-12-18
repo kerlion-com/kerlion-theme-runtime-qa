@@ -75,6 +75,19 @@ test("reports review signal for unknown data root",()=>{
  const r=api.analyze("<html><b:eval expr='data:customThing.value'/></html>");
  assert.ok(r.findings.some(x=>x.code==="DATA_REFERENCE_REVIEW"&&x.severity==="info"));
 });
+test("reports relative resource paths as informational checks",()=>{
+ setDoc(element("html",{}));
+ const r=api.analyze("<html><head><link href='css/theme.css'/></head><body><img src='images/logo.png'/></body></html>");
+ const findings=r.findings.filter(x=>x.code==="LOCAL_RESOURCE_REVIEW");
+ assert.equal(findings.length,2);
+ assert.deepEqual(findings.map(x=>x.evidence),["css/theme.css","images/logo.png"]);
+ assert.ok(findings.every(x=>x.severity==="info"));
+});
+test("does not treat remote URLs or fragment links as local resource paths",()=>{
+ setDoc(element("html",{}));
+ const r=api.analyze("<html><a href='https://example.com'>x</a><a href='#top'>y</a><img src='//cdn.example.com/a.png'/></html>");
+ assert.equal(r.findings.filter(x=>x.code==="LOCAL_RESOURCE_REVIEW").length,0);
+});
 test("parser errors are surfaced",()=>{
  context.DOMParser=class{parseFromString(){return {getElementsByTagName(){return [{textContent:"XML parsing error line 4: bad token"}]}};}};
  assert.throws(()=>api.analyze("<html>"),e=>e.line===4);
