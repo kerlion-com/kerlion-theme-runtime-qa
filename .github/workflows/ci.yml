@@ -24,7 +24,7 @@ jobs:
       - name: Test UI smoke checks
         run: node tests/ui-smoke.test.js
       - name: Build source archive
-        run: zip -r kerlion-theme-runtime-qa.zip README.md LICENSE index.html styles.css js tests assets
+        run: zip -r kerlion-theme-runtime-qa.zip README.md LICENSE CHANGELOG.md .gitignore index.html styles.css js tests assets .github
       - name: Upload source archive
         uses: actions/upload-artifact@v6
         with:
