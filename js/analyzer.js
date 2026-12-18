@@ -366,7 +366,8 @@
         findings: findings.length,
         errors: findings.filter(item => item.severity === "error").length,
         warnings: findings.filter(item => item.severity === "warning").length,
-        info: findings.filter(item => item.severity === "info").length,\n        localResources: resourceSeen.size
+        info: findings.filter(item => item.severity === "info").length,
+        localResources: resourceSeen.size
       },
       findings
     };
