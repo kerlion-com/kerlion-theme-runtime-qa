@@ -1,5 +1,8 @@
 # KERLION Theme Runtime QA
 
+![KERLION Theme Runtime QA — Project Banner](assets/KERLION%20Theme%20Runtime%20QA%20v0.1.0.png)
+
+
 A privacy-first static analyzer for Blogger XML themes. It inspects theme structure and surfaces diagnostic signals for widget identifiers, includable declarations, include references, repeated markup IDs, and selected Blogger data references.
 
 > **Important:** Version 0.1.0 performs static XML analysis in the browser. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. The project name describes the longer-term direction, not a capability claimed by this first release.
@@ -65,7 +68,7 @@ Findings are sorted by severity and source line when a line can be determined. S
 
 ```text
 .
-├── assets/favicon.svg
+├── assets/\n│   ├── favicon.svg\n│   └── KERLION Theme Runtime QA v0.1.0.png
 ├── js/
 │   ├── analyzer.js
 │   └── app.js
