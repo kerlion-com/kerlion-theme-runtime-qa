@@ -25,3 +25,6 @@ assert.match(app,/findingTranslations/);
 assert.match(app,/loadSample/);
 assert.doesNotMatch(css,/@import\s+url\(['"]https?:/i);
 console.log("PASS sample theme, localization, and offline font checks");
+
+assert.match(analyzer,/LOCAL_RESOURCE_REVIEW/);
+console.log("PASS local resource diagnostic check");
