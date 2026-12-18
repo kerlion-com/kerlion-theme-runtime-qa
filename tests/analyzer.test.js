@@ -80,7 +80,7 @@ test("reports relative resource paths as informational checks",()=>{
  const r=api.analyze("<html><head><link href='css/theme.css'/></head><body><img src='images/logo.png'/></body></html>");
  const findings=r.findings.filter(x=>x.code==="LOCAL_RESOURCE_REVIEW");
  assert.equal(findings.length,2);
- assert.deepEqual(findings.map(x=>x.evidence),["css/theme.css","images/logo.png"]);
+ assert.equal(JSON.stringify(findings.map(x=>x.evidence)),JSON.stringify(["css/theme.css","images/logo.png"]));
  assert.ok(findings.every(x=>x.severity==="info"));
 });
 test("does not treat remote URLs or fragment links as local resource paths",()=>{
