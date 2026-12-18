@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   const KNOWN_BLOGGER_DATA_ROOTS = new Set([
     "blog", "posts", "post", "page", "pages", "comments", "comment",
     "labels", "label", "search", "view", "widgets", "messages"
@@ -305,6 +305,22 @@
       }
     }
 
+    // Check whether content images provide an alternative text attribute.
+    // Empty alt text is valid for decorative images; explicitly hidden/presentational
+    // images are also excluded from this review signal.
+    const images = elements.filter(node => localName(node) === "img");
+    const imagesMissingAlt = images.filter(image => {
+      const role = (attr(image, "role") || "").toLowerCase();
+      const hidden = (attr(image, "aria-hidden") || "").toLowerCase() === "true";
+      return attr(image, "alt") === null && !hidden && role !== "presentation" && role !== "none";
+    });
+
+    for (const image of imagesMissingAlt) {
+      addFinding(findings, "warning", "IMAGE_ALT_MISSING", "Image missing alt text",
+        "This image has no alt attribute. Add a concise text alternative, or use alt=\\"\\" when the image is decorative.",
+        sourceLine(image), attr(image, "src") || attr(image, "id"));
+    }
+
     // Validate local resource references only. Remote URLs are not fetched;
     // their availability depends on network access and the published page.
     const resourcePattern = /\b(?:href|src|poster)\s*=\s*(["'])(.*?)\1/gi;
@@ -392,7 +408,7 @@
         localResources: resourceSeen.size,
         sections: sections.length,
         widgetsOutsideSections: widgetsOutsideSection.length,
-        sectionsWithoutWidgets: sectionsWithoutWidgets.length
+        sectionsWithoutWidgets: sectionsWithoutWidgets.length,\n        images: images.length,\n        imagesMissingAlt: imagesMissingAlt.length
       },
       findings
     };
