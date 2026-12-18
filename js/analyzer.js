@@ -409,7 +409,8 @@
         sections: sections.length,
         widgetsOutsideSections: widgetsOutsideSection.length,
         sectionsWithoutWidgets: sectionsWithoutWidgets.length,
-        images: images.length,\n        imagesMissingAlt: imagesMissingAlt.length
+        images: images.length,
+        imagesMissingAlt: imagesMissingAlt.length
       },
       findings
     };
