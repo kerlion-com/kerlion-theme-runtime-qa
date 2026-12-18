@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.2.0";
+  const VERSION = "0.3.0";
   const KNOWN_BLOGGER_DATA_ROOTS = new Set([
     "blog", "posts", "post", "page", "pages", "comments", "comment",
     "labels", "label", "search", "view", "widgets", "messages"
@@ -305,6 +305,24 @@
       }
     }
 
+    // Validate local resource references only. Remote URLs are not fetched;
+    // their availability depends on network access and the published page.
+    const resourcePattern = /\b(?:href|src|poster)\s*=\s*(["'])(.*?)\1/gi;
+    let resourceMatch;
+    const resourceSeen = new Map();
+    while ((resourceMatch = resourcePattern.exec(maskXmlComments(source))) !== null) {
+      const value = resourceMatch[2].trim();
+      const line = lineAt(source, resourceMatch.index);
+      if (!value || value.startsWith("#") || /^(?:https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(value)) continue;
+      if (value.startsWith("{") || value.startsWith("<") || value.startsWith("$")) continue;
+      if (!resourceSeen.has(value)) resourceSeen.set(value, line);
+    }
+    for (const [value, line] of resourceSeen) {
+      addFinding(findings, "info", "LOCAL_RESOURCE_REVIEW", "Review local resource path",
+        "This relative resource path cannot be verified without the published Blogger page. Check that the file exists and that Blogger serves it from the expected location.",
+        line, value);
+    }
+
     const searchableSource = maskXmlComments(source);
     const dataPattern = /\bdata:([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g;
     let match;
@@ -348,7 +366,8 @@
         findings: findings.length,
         errors: findings.filter(item => item.severity === "error").length,
         warnings: findings.filter(item => item.severity === "warning").length,
-        info: findings.filter(item => item.severity === "info").length
+        info: findings.filter(item => item.severity === "info").length,
+        localResources: resourceSeen.size
       },
       findings
     };
