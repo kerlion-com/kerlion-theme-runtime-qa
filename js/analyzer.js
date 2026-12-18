@@ -34,7 +34,7 @@
     const errors = Array.from(doc.getElementsByTagName("parsererror"));
     if (errors.length) {
       const text = errors[0].textContent || "Invalid XML.";
-      const match = text.match(/line\\s+(\\d+)/i);
+      const match = text.match(/line\s+(\d+)/i);
       const error = new Error(text.trim().slice(0, 500));
       error.line = match ? Number(match[1]) : null;
       throw error;
@@ -151,7 +151,7 @@
     }
 
     const dataRefs = [];
-    const dataPattern = /\\bdata:([A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*)/g;
+    const dataPattern = /\bdata:([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g;
     let match;
     while ((match = dataPattern.exec(source)) !== null) {
       const parts = match[1].split(".");
