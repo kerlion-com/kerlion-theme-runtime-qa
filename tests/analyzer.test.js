@@ -91,6 +91,7 @@ test("does not treat remote URLs or fragment links as local resource paths",()=>
 test("parser errors are surfaced",()=>{
  context.DOMParser=class{parseFromString(){return {getElementsByTagName(){return [{textContent:"XML parsing error line 4: bad token"}]}};}};
  assert.throws(()=>api.analyze("<html>"),e=>e.line===4);
+ context.DOMParser=class{parseFromString(){return documentStub;}};
 });
 
 test("reports widgets that are outside a section as informational",()=>{
