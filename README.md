@@ -14,8 +14,10 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 - Parse XML and validate the expected HTML root.
 - Count Blogger widgets, includable declarations, and include calls.
 - Detect repeated widget IDs and non-widget markup IDs.
-- Flag widgets outside detected `b:section` elements and sections with no detected widgets for manual review.\n- Flag content images missing an `alt` attribute; empty `alt` remains valid for decorative images.
-- Flag include references whose target does not appear in the theme.\n- List relative resource paths (`href`, `src`, and `poster`) for manual review without making network requests.
+- Flag widgets outside detected `b:section` elements and sections with no detected widgets for manual review.
+- Flag content images missing an `alt` attribute; empty `alt` remains valid for decorative images.
+- Flag include references whose target does not appear in the theme.
+- List relative resource paths (`href`, `src`, and `poster`) for manual review without making network requests.
 - Provide cautious review signals for Blogger data references outside a small common-root list.
 - Filter findings by severity.
 - Export the report as JSON or standalone HTML.
@@ -54,8 +56,10 @@ node tests/ui-smoke.test.js
 | Includables | Checks missing IDs and repeated declarations within the same widget scope |
 | Include calls | Flags names not declared in the theme and scope cases for review |
 | Markup IDs | Flags duplicate IDs on non-widget elements |
-| Section structure | Flags widgets outside sections and sections without widgets as informational review signals |\n| Image alternatives | Flags images missing an `alt` attribute; does not reject intentionally empty alt text |
-| Data references | Emits informational review signals for roots outside a small common list |\n| Local resources | Lists relative `href`, `src`, and `poster` paths for manual review; does not fetch remote resources |
+| Section structure | Flags widgets outside sections and sections without widgets as informational review signals |
+| Image alternatives | Flags images missing an `alt` attribute; does not reject intentionally empty alt text |
+| Data references | Emits informational review signals for roots outside a small common list |
+| Local resources | Lists relative `href`, `src`, and `poster` paths for manual review; does not fetch remote resources |
 
 Findings are sorted by severity and source line. The analyzer maps parsed elements to XML start tags in document order, while ignoring comments, CDATA blocks, and declarations. This improves line reporting for repeated tag names; line locations remain best-effort when a browser parser normalizes unusual markup.
 
@@ -64,7 +68,8 @@ Findings are sorted by severity and source line. The analyzer maps parsed elemen
 - A warning is not proof of a Blogger runtime failure.
 - Includable IDs are checked within their containing widget because names may legitimately repeat across separate widgets. Include declaration scope and data availability can still depend on Blogger widget context; uncertain cases remain informational review signals.
 - The common data-root list is deliberately small and heuristic; valid custom or context-specific data roots may be reported.
-- Missing image alternative text is an accessibility review signal; the analyzer cannot determine whether a text alternative is contextually appropriate.\n- Section/widget relationships are heuristic structural signals only; the analyzer does not enforce every Blogger layout rule or infer whether a particular section is required.
+- Missing image alternative text is an accessibility review signal; the analyzer cannot determine whether a text alternative is contextually appropriate.
+- Section/widget relationships are heuristic structural signals only; the analyzer does not enforce every Blogger layout rule or infer whether a particular section is required.
 - This version does not verify whether a relative asset path actually exists on the published blog, fetch remote resources, run a live-browser crawler, log into Blogger, emulate the Blogger server-side template engine, or validate every Blogger-specific XML construct.
 - A clean report does not guarantee that a theme renders correctly.
 
