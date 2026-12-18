@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 const source=fs.readFileSync(require("node:path").join(__dirname,"../js/analyzer.js"),"utf8");
-const context={window:{},DOMParser:class{parseFromString(){return documentStub;}},TextEncoder,Date,Map,Set,Array,Error,TypeError,RangeError};
+const context={window:{},DOMParser:class{parseFromString(){return documentStub;}},TextEncoder,Date,Map,Set,Array,Error,TypeError,RangeError,WeakMap,RegExp};
 let documentStub;
 vm.createContext(context);
 vm.runInContext(source,context);
@@ -16,7 +16,7 @@ function element(name,attributes={},children=[]){
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
 function test(name,fn){fn();console.log("PASS "+name);}
 
-test("exports stable API",()=>{assert.equal(api.version,"0.1.0");assert.equal(typeof api.analyze,"function");});
+test("exports v0.2.0 API",()=>{assert.equal(api.version,"0.2.0");assert.equal(typeof api.analyze,"function");});
 test("rejects empty source",()=>{assert.throws(()=>api.analyze("  "),/non-empty/);});
 test("rejects oversized input",()=>{assert.throws(()=>api.analyze("x".repeat(5*1024*1024+1)),/5 MB/);});
 test("valid document summary counts widget declarations",()=>{
@@ -29,10 +29,25 @@ test("does not assume every template needs includables",()=>{
  const r=api.analyze("<html><b:widget id=\"Header1\" type=\"Header\"/></html>");
  assert.ok(r.findings.some(x=>x.code==="NO_INCLUDABLES"&&x.severity==="info"));
 });
-test("reports duplicate widget identifiers",()=>{
+test("reports duplicate widget identifiers with the second source line",()=>{
  const w1=element("b:widget",{id:"Blog1",type:"Blog"});const w2=element("b:widget",{id:"Blog1",type:"Blog"});setDoc(element("html",{},[w1,w2]));
- const r=api.analyze("<html><b:widget id=\"Blog1\"/><b:widget id=\"Blog1\"/></html>");
- assert.ok(r.findings.some(x=>x.code==="DUPLICATE_WIDGET_ID"&&x.severity==="error"));
+ const xml="<html>\n  <b:widget id=\"Blog1\" type=\"Blog\" />\n  <b:widget id=\"Blog1\" type=\"Blog\" />\n</html>";
+ const r=api.analyze(xml);const finding=r.findings.find(x=>x.code==="DUPLICATE_WIDGET_ID");
+ assert.ok(finding);assert.equal(finding.line,3);
+});
+test("does not flag the same includable ID in different widget scopes",()=>{
+ const w1=element("b:widget",{id:"Header1",type:"Header"},[element("b:includable",{id:"main"})]);
+ const w2=element("b:widget",{id:"Footer1",type:"Footer"},[element("b:includable",{id:"main"})]);
+ setDoc(element("html",{},[w1,w2]));
+ const xml="<html><b:widget id=\"Header1\"><b:includable id=\"main\"/></b:widget><b:widget id=\"Footer1\"><b:includable id=\"main\"/></b:widget></html>";
+ const r=api.analyze(xml);
+ assert.equal(r.findings.filter(x=>x.code==="DUPLICATE_INCLUDABLE_ID").length,0);
+});
+test("reports repeated includable IDs inside one widget scope",()=>{
+ const w=element("b:widget",{id:"Blog1",type:"Blog"},[element("b:includable",{id:"main"}),element("b:includable",{id:"main"})]);
+ setDoc(element("html",{},[w]));
+ const r=api.analyze("<html><b:widget id=\"Blog1\"><b:includable id=\"main\"/><b:includable id=\"main\"/></b:widget></html>");
+ assert.ok(r.findings.some(x=>x.code==="DUPLICATE_INCLUDABLE_ID"));
 });
 test("reports missing include target",()=>{
  const call=element("b:include",{name:"missing"});const inc=element("b:includable",{id:"main"},[call]);const w=element("b:widget",{id:"Blog1",type:"Blog"},[inc]);setDoc(element("html",{},[w]));
@@ -48,6 +63,12 @@ test("does not treat every data root as unknown",()=>{
  setDoc(element("html",{}));
  const r=api.analyze("<html><b:if cond='data:blog.url'><b:eval expr='data:post.title'/></b:if></html>");
  assert.equal(r.findings.filter(x=>x.code==="DATA_REFERENCE_REVIEW").length,0);
+});
+test("ignores Blogger-like references and fake tags inside XML comments",()=>{
+ setDoc(element("html",{}));
+ const r=api.analyze("<html>\n<!-- data:fakeRoot.value and <b:widget id='fake'/> -->\n</html>");
+ assert.equal(r.findings.filter(x=>x.code==="DATA_REFERENCE_REVIEW").length,0);
+ assert.equal(r.summary.widgets,0);
 });
 test("reports review signal for unknown data root",()=>{
  setDoc(element("html",{}));

@@ -7,7 +7,7 @@
       local:"LOCAL ANALYSIS",eyebrow:"BLOGGER THEME DIAGNOSTICS",title:"Find theme issues before they reach your readers.",
       subtitle:"Analyze a Blogger XML theme locally. Get clear, actionable findings about structure, widgets, includables, references, and common markup risks.",
       step:"ANALYSIS INPUT",inputTitle:"Choose your Blogger theme",dropTitle:"Drop your theme XML file here",dropDesc:"or choose a file from your device",
-      browse:"Browse XML file",localHint:"Your file stays in this browser. It is not uploaded.",orPaste:"OR PASTE XML CONTENT",xmlLabel:"Blogger theme XML",
+      browse:"Browse XML file",loadSample:"Load demo theme",localHint:"Your file stays in this browser. It is not uploaded.",orPaste:"OR PASTE XML CONTENT",xmlLabel:"Blogger theme XML",
       xmlPlaceholder:"Paste the complete XML theme here…",noInput:"No theme loaded",analyze:"Analyze theme",report:"ANALYSIS REPORT",reportTitle:"Theme diagnostics",
       exportJson:"Export JSON",exportHtml:"Save report",totalFindings:"TOTAL FINDINGS",allRules:"Across enabled checks",errors:"ERRORS",reviewFirst:"Review these first",
       warnings:"WARNINGS",potentialIssues:"Potential issues",info:"NOTES",observations:"Useful observations",all:"All",scopeTitle:"Important scope note",
@@ -16,7 +16,7 @@
       capXmlDesc:"Malformed XML, parser errors, and root element checks.",capWidgets:"Widget structure",capWidgetsDesc:"Widget IDs, types, duplicate IDs, and includable declarations.",
       capRefs:"References",capRefsDesc:"Missing include targets and suspicious Blogger data references.",capMarkup:"Markup signals",
       capMarkupDesc:"Duplicate HTML IDs and common structural warning signs.",footer:"Built for Blogger theme developers · MIT License",
-      fileLoaded:"Loaded: {name} · {size} KB",bytes:"{count} characters",invalidFile:"Choose an XML file.",readError:"Could not read this file.",
+      reportMeta:"{name} · {widgets} widgets · {includables} includables",fileLoaded:"Loaded: {name} · {size} KB",bytes:"{count} characters",invalidFile:"Choose an XML file.",readError:"Could not read this file.",
       empty:"Paste or choose a theme XML file first.",analyzing:"Analyzing…",failed:"Analysis failed: {message}",severityError:"Error",severityWarning:"Warning",severityInfo:"Note",
       noFindings:"No findings were raised by the current checks.",line:"Line {line}",unknownLine:"Line unavailable",reportFile:"Blogger theme analysis report",
       saved:"Report saved.",scopeWarning:"Static analysis only"
@@ -25,7 +25,7 @@
       local:"تحليل محلي",eyebrow:"تشخيص قوالب بلوجر",title:"اكتشف مشكلات القالب قبل أن تصل إلى زوارك.",
       subtitle:"حلّل ملف XML لقالب Blogger محليًا، واحصل على نتائج واضحة حول البنية والويدجت والاستدعاءات ومراجع البيانات ومؤشرات مشاكل الترميز.",
       step:"مدخلات التحليل",inputTitle:"اختر قالب Blogger",dropTitle:"اسحب ملف XML للقالب هنا",dropDesc:"أو اختر الملف من جهازك",
-      browse:"اختيار ملف XML",localHint:"الملف يظل داخل المتصفح ولا يتم رفعه.",orPaste:"أو الصق محتوى XML",xmlLabel:"ملف XML لقالب Blogger",
+      browse:"اختيار ملف XML",loadSample:"تحميل قالب تجريبي",localHint:"الملف يظل داخل المتصفح ولا يتم رفعه.",orPaste:"أو الصق محتوى XML",xmlLabel:"ملف XML لقالب Blogger",
       xmlPlaceholder:"الصق محتوى القالب كاملًا هنا…",noInput:"لم يتم تحميل قالب",analyze:"تحليل القالب",report:"تقرير التحليل",reportTitle:"تشخيص القالب",
       exportJson:"تصدير JSON",exportHtml:"حفظ التقرير",totalFindings:"إجمالي النتائج",allRules:"وفق الفحوص المتاحة",errors:"أخطاء",reviewFirst:"ابدأ بمراجعتها",
       warnings:"تحذيرات",potentialIssues:"مشكلات محتملة",info:"ملاحظات",observations:"معلومات مفيدة",all:"الكل",scopeTitle:"ملاحظة مهمة حول نطاق الفحص",
@@ -35,15 +35,64 @@
       capWidgetsDesc:"معرّفات الويدجت وأنواعها وتكرار المعرّفات وتعريفات includable.",capRefs:"المراجع",
       capRefsDesc:"أهداف include غير الموجودة ومراجع بيانات Blogger التي تستحق المراجعة.",capMarkup:"مؤشرات الترميز",
       capMarkupDesc:"تكرار معرّفات HTML وبعض إشارات مشاكل البنية.",footer:"صُممت لمطوري قوالب Blogger · رخصة MIT",
-      fileLoaded:"تم تحميل: {name} · {size} كيلوبايت",bytes:"{count} حرف",invalidFile:"اختر ملف XML.",readError:"تعذرت قراءة الملف.",
+      reportMeta:"{name} · {widgets} ويدجت · {includables} تعريفات includable",fileLoaded:"تم تحميل: {name} · {size} كيلوبايت",bytes:"{count} حرف",invalidFile:"اختر ملف XML.",readError:"تعذرت قراءة الملف.",
       empty:"الصق محتوى القالب أو اختر ملف XML أولًا.",analyzing:"جارٍ التحليل…",failed:"تعذر التحليل: {message}",severityError:"خطأ",severityWarning:"تحذير",severityInfo:"ملاحظة",
       noFindings:"لم ترصد الفحوص الحالية نتائج.",line:"السطر {line}",unknownLine:"السطر غير متاح",reportFile:"تقرير تحليل قالب Blogger",
       saved:"تم حفظ التقرير.",scopeWarning:"تحليل ثابت فقط"
     }
   };
+  const findingTranslations = {
+    ar: {
+      WIDGET_ID_MISSING:["ويدجت بدون معرّف","يُفضّل أن يحتوي عنصر Blogger widget على الخاصية id. تحقّق مما إذا كان هذا العنصر مخصصًا أو مقصودًا."],
+      WIDGET_TYPE_MISSING:["ويدجت بدون نوع","لا يحتوي العنصر على الخاصية type. راجع توافقه مع تنسيق قالب Blogger المستهدف."],
+      DUPLICATE_WIDGET_ID:["معرّف ويدجت مكرر","أكثر من ويدجت يستخدم المعرّف نفسه. يجب أن تكون معرّفات الويدجت فريدة داخل القالب."],
+      INCLUDABLE_ID_MISSING:["تعريف includable بدون معرّف","لا يحتوي تعريف includable على id، لذلك لا يمكن استهدافه بشكل موثوق من استدعاء include."],
+      DUPLICATE_INCLUDABLE_ID:["معرّف includable مكرر","تم تعريف المعرّف نفسه أكثر من مرة داخل نطاق الويدجت نفسه."],
+      INCLUDE_NAME_MISSING:["استدعاء include بدون اسم","لا يحتوي عنصر include على الخاصية name، لذلك يتعذر فحص الهدف."],
+      INCLUDE_TARGET_NOT_FOUND:["هدف include غير موجود","لم يتم العثور على تعريف includable بهذا المعرّف داخل القالب. راجع ما إذا كان الهدف يُضاف بطريقة أخرى مدعومة."],
+      INCLUDE_SCOPE_REVIEW:["راجع نطاق includable","الهدف موجود في القالب، لكنه غير معرّف داخل الويدجت الحالي. تحقّق من إمكانية الوصول إليه ضمن هذا النطاق."],
+      DUPLICATE_MARKUP_ID:["معرّف HTML مكرر","تستخدم عدة عناصر غير تابعة للويدجت قيمة id نفسها، وقد يؤدي ذلك إلى استهداف CSS أو JavaScript للعنصر الخطأ."],
+      DATA_REFERENCE_REVIEW:["راجع مرجع بيانات Blogger","يستخدم المرجع جذر بيانات غير موجود في القائمة المحدودة التي يتعرف عليها المحلل. قد يكون صحيحًا في سياقه؛ راجع البيانات المتاحة داخل الويدجت."],
+      NO_WIDGETS_FOUND:["لم يتم العثور على ويدجت Blogger","لم يتم اكتشاف عناصر b:widget. تحقّق من أن الملف قالب كامل وليس جزءًا مقتطعًا منه."],
+      NO_INCLUDABLES:["لم يتم العثور على تعريفات includable","لم يتم اكتشاف تعريفات b:includable. قد يكون ذلك طبيعيًا في قالب بسيط."],
+      SECTION_CLASS_REVIEW:["راجع أصناف الأقسام","كل الأقسام المكتشفة تفتقد الخاصية class. تحقّق مما إذا كان ذلك مقصودًا أو أن التنسيقات تعتمد على أصناف للأقسام."]
+    }
+  };
+
   let lang = "en";
   const t = key => translations[lang][key] || key;
   const format = (key, values) => Object.keys(values).reduce((s,k)=>s.replaceAll("{"+k+"}",values[k]),t(key));
+  const SAMPLE_XML = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<html xmlns:b="http://www.google.com/2005/gml" lang="en">',
+    '  <head><title>Demo Blogger Theme</title></head>',
+    '  <body>',
+    '    <b:section id="main" class="main-section">',
+    '      <b:widget id="Blog1" type="Blog">',
+    '        <b:includable id="main">',
+    '          <b:include name="missing-example" />',
+    '          <b:eval expr="data:customWidget.value" />',
+    '        </b:includable>',
+    '      </b:widget>',
+    '      <b:widget id="Blog1" type="Blog">',
+    '        <b:includable id="main">',
+    '          <div id="sample-content">Demo content</div>',
+    '        </b:includable>',
+    '      </b:widget>',
+    '    </b:section>',
+    '    <div id="sample-content">Repeated ID example</div>',
+    '  </body>',
+    '</html>'
+  ].join("\n");
+
+  function loadSample() {
+    $("xmlInput").value=SAMPLE_XML;
+    state.fileName="demo-blogger-theme.xml";
+    setError("");
+    updateInputMeta();
+    $("xmlInput").focus();
+  }
+
   function updateInputMeta() {
     const value = $("xmlInput").value;
     $("inputMeta").textContent = state.fileName ? format("fileLoaded",{name:state.fileName,size:(new Blob([value]).size/1024).toFixed(1)}) : (value ? format("bytes",{count:value.length}) : t("noInput"));
@@ -82,14 +131,17 @@
     $("errorCount").textContent=report.summary.errors;
     $("warningCount").textContent=report.summary.warnings;
     $("infoCount").textContent=report.summary.info;
-    $("reportMeta").textContent=(state.fileName||"Pasted XML")+" · "+report.summary.widgets+" widgets · "+report.summary.includables+" includables";
+    $("reportMeta").textContent=format("reportMeta",{name:state.fileName||"Pasted XML",widgets:report.summary.widgets,includables:report.summary.includables});
     const found=report.findings.filter(f=>state.filter==="all"||f.severity===state.filter);
     $("visibleCount").textContent=found.length+" / "+report.findings.length;
     $("filterButtons").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.filter===state.filter));
     if(!found.length){$("findingList").innerHTML='<div class="empty-state">'+escapeHtml(t("noFindings"))+'</div>';return;}
     $("findingList").innerHTML=found.map(f=>{
       const severity=t("severity"+f.severity[0].toUpperCase()+f.severity.slice(1));
-      return '<article class="finding '+f.severity+'"><span class="finding-mark"></span><div class="finding-content"><div class="finding-top"><h3>'+escapeHtml(f.title)+'</h3><span class="severity">'+escapeHtml(severity)+'</span><code>'+escapeHtml(f.code)+'</code></div><p>'+escapeHtml(f.message)+'</p>'+(f.evidence?'<p><code>'+escapeHtml(f.evidence)+'</code></p>':'')+'<div class="location">'+escapeHtml(f.line?format("line",{line:f.line}):t("unknownLine"))+'</div></div></article>';
+      const localized=findingTranslations[lang]&&findingTranslations[lang][f.code];
+      const title=localized?localized[0]:f.title;
+      const message=localized?localized[1]:f.message;
+      return '<article class="finding '+f.severity+'"><span class="finding-mark"></span><div class="finding-content"><div class="finding-top"><h3>'+escapeHtml(title)+'</h3><span class="severity">'+escapeHtml(severity)+'</span><code>'+escapeHtml(f.code)+'</code></div><p>'+escapeHtml(message)+'</p>'+(f.evidence?'<p><code>'+escapeHtml(f.evidence)+'</code></p>':'')+'<div class="location">'+escapeHtml(f.line?format("line",{line:f.line}):t("unknownLine"))+'</div></div></article>';
     }).join("");
   }
   function analyze() {
@@ -127,6 +179,7 @@
   }
   function reset(){$("results").hidden=true;$("xmlInput").value="";state.fileName="";state.report=null;state.filter="all";setError("");updateInputMeta();window.scrollTo({top:0,behavior:"smooth"});}
   $("chooseFile").addEventListener("click",()=> $("fileInput").click());
+  $("loadSample").addEventListener("click",loadSample);
   $("fileInput").addEventListener("change",e=>loadFile(e.target.files[0]));
   $("xmlInput").addEventListener("input",()=>{state.fileName="";setError("");updateInputMeta();});
   $("analyzeButton").addEventListener("click",analyze);

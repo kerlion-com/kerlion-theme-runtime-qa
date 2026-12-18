@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - Development
+
+- Improved XML source line mapping by tracking opening tags in document order and skipping comments, CDATA, and declarations.
+- Corrected includable duplicate detection to respect widget scope; repeated names across different widgets are no longer flagged as duplicates.
+- Added Arabic translations for analyzer findings.
+- Added a built-in demo Blogger theme for first-time users.
+- Removed remote Google Fonts loading to keep the tool fully local and reduce third-party requests.
+- Expanded analyzer and UI smoke tests for the new behavior.
+
+
 ## [0.1.0] - Initial development release
 
 - Added browser-based Blogger XML theme analyzer.

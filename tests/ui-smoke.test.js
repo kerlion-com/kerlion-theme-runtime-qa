@@ -18,3 +18,10 @@ assert.match(css,/@media\(max-width:760px\)/);
 assert.match(css,/@media\(max-width:460px\)/);
 assert.match(css,/:focus-visible|:focus/);
 console.log("PASS UI and responsive smoke checks");
+
+assert.match(html,/id="loadSample"/);
+assert.match(app,/SAMPLE_XML/);
+assert.match(app,/findingTranslations/);
+assert.match(app,/loadSample/);
+assert.doesNotMatch(css,/@import\s+url\(['"]https?:/i);
+console.log("PASS sample theme, localization, and offline font checks");
