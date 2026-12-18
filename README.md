@@ -25,6 +25,13 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 - Local-only file handling; the theme is not uploaded to a server.
 - No runtime dependencies or package installation.
 
+## Arabic developer guide
+
+Our Arabic developer guide explains how we use and maintain KERLION Theme Runtime QA. It covers the tool's workflow, diagnostic categories, report exports, release history, and known limitations.
+
+- [Read our Arabic developer guide in this repository](docs/README.ar.md)
+- [Read the complete Arabic guide on the official KERLION website](https://www.kerlionvip.com/2026/12/kerlion-blogger-theme-analyzer.html)
+
 ## Run
 
 Open `index.html` in a modern browser. Use a local web server if your browser restricts local script loading.
@@ -86,6 +93,8 @@ Findings are sorted by severity and source line. The analyzer maps parsed elemen
 ├── tests/
 │   ├── analyzer.test.js
 │   └── ui-smoke.test.js
+├── docs/
+│   └── README.ar.md
 ├── .github/workflows/ci.yml
 ├── index.html
 ├── styles.css

@@ -28,3 +28,17 @@ console.log("PASS sample theme, localization, and offline font checks");
 
 assert.match(analyzer,/LOCAL_RESOURCE_REVIEW/);
 console.log("PASS local resource diagnostic check");
+
+
+// Verify the Arabic developer guide is present, discoverable, and included in source packaging.
+const guide=fs.readFileSync(path.join(__dirname,"../docs/README.ar.md"),"utf8");
+assert.match(html,/KERLION Theme Runtime QA/);
+assert.match(guide,/https:\/\/www\.kerlionvip\.com\/2026\/12\/kerlion-blogger-theme-analyzer\.html/);
+assert.match(guide,/releases\/latest/);
+assert.match(guide,/Static Analysis|التحليل الثابت/);
+const readme=fs.readFileSync(path.join(__dirname,"../README.md"),"utf8");
+assert.match(readme,/docs\/README\.ar\.md/);
+assert.match(readme,/official KERLION website/);
+const workflow=fs.readFileSync(path.join(__dirname,"../.github/workflows/ci.yml"),"utf8");
+assert.match(workflow,/assets docs \.github/);
+console.log("PASS Arabic developer documentation and source archive checks");
