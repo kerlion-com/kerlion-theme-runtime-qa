@@ -123,4 +123,27 @@ test("does not report a section containing a nested widget as empty",()=>{
  assert.equal(r.summary.widgetsOutsideSections,0);
 });
 
+
+test("reports images missing alt attributes",()=>{
+ const image=element("img",{src:"images/chart.png"});
+ setDoc(element("html",{},[image]));
+ const r=api.analyze("<html><img src='images/chart.png'/></html>");
+ const finding=r.findings.find(x=>x.code==="IMAGE_ALT_MISSING");
+ assert.ok(finding);
+ assert.equal(finding.severity,"warning");
+ assert.equal(finding.evidence,"images/chart.png");
+ assert.equal(r.summary.images,1);
+ assert.equal(r.summary.imagesMissingAlt,1);
+});
+test("does not report decorative or explicitly hidden images",()=>{
+ const decorative=element("img",{src:"decorative.png",alt:""});
+ const hidden=element("img",{src:"hidden.png","aria-hidden":"true"});
+ const presentation=element("img",{src:"layout.png",role:"presentation"});
+ setDoc(element("html",{},[decorative,hidden,presentation]));
+ const r=api.analyze("<html><img src='decorative.png' alt=''/><img src='hidden.png' aria-hidden='true'/><img src='layout.png' role='presentation'/></html>");
+ assert.equal(r.findings.filter(x=>x.code==="IMAGE_ALT_MISSING").length,0);
+ assert.equal(r.summary.images,3);
+ assert.equal(r.summary.imagesMissingAlt,0);
+});
+
 console.log("All analyzer tests passed.");
