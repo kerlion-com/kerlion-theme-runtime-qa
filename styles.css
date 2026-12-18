@@ -5,3 +5,5 @@
 @media(max-width:460px){.local-badge{display:none}.brand{font-size:11px}.brand b{font-size:9px}.hero h1{font-size:32px}.hero-copy{font-size:13px}.panel-head h2,.capabilities h2{font-size:20px}.score-grid{gap:7px}.score-card{padding:12px}.score-card strong{font-size:27px}.cap-grid{gap:7px}.cap-grid article{padding:12px}.input-footer{align-items:stretch;flex-direction:column}.input-footer .button{width:100%}footer{flex-direction:column;text-align:center}.filter-row{align-items:flex-start;gap:10px;flex-direction:column}}
 
 .field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.field-heading .field-label{margin:0}.sample-button{padding:6px 10px;font-size:10px}
+
+.footer-brand{color:var(--accent);font-weight:800;text-decoration:none;letter-spacing:.08em}.footer-brand:hover,.footer-brand:focus-visible{text-decoration:underline;color:var(--text)}

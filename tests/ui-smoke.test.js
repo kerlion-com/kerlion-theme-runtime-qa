@@ -38,7 +38,13 @@ assert.match(guide,/releases\/latest/);
 assert.match(guide,/Static Analysis|التحليل الثابت/);
 const readme=fs.readFileSync(path.join(__dirname,"../README.md"),"utf8");
 assert.match(readme,/docs\/README\.ar\.md/);
-assert.match(readme,/official KERLION website/);
+assert.match(readme,/Read our Arabic developer guide in this repository/);
 const workflow=fs.readFileSync(path.join(__dirname,"../.github/workflows/ci.yml"),"utf8");
 assert.match(workflow,/assets docs \.github/);
 console.log("PASS Arabic developer documentation and source archive checks");
+
+assert.doesNotThrow(()=>new Function(app),"app.js must parse before the browser can bind UI events");
+assert.match(html,/<a class="footer-brand" href="https:\/\/www\.kerlionvip\.com\/" target="_blank"/);
+assert.match(app,/© 2026 KERLION/);
+assert.match(app,/تم التصميم والتطوير بواسطة KERLION/);
+console.log("PASS application syntax and KERLION footer checks");
