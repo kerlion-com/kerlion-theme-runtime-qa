@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - In development
+
+- Added a bilingual KERLION attribution reminder when the footer credit or official website link is missing or changed.
+- Added a lightweight DOM mutation check to detect common footer edits during the current page session.
+- Kept the MIT License and existing permission to use, host, share, customize, and improve the tool.
+- Clarified that the reminder is advisory and does not provide tamper-proof protection.
+
+
 ## [0.6.0] - In development
 
 - Added source-code context below each finding, with the reported line highlighted and a copy button for the displayed snippet.

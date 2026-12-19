@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check js/analyzer.js && node --check js/app.js
+        run: node --check js/analyzer.js && node --check js/rights-guard.js && node --check js/app.js
       - name: Test static analyzer
         run: node tests/analyzer.test.js
       - name: Test UI smoke checks
