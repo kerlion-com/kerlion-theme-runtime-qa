@@ -111,4 +111,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Maintainer
 
-KERLION Team — [Official Website](https://www.kerlionvip.com)
+KERLION Team : [Official Website](https://www.kerlionvip.com)
