@@ -21,14 +21,22 @@
 - فحص الصور التي تفتقد خاصية `alt`، مع توضيح حالة الصور الزخرفية.
 - عرض مقتطف الكود المرتبط بكل نتيجة مع تمييز السطر ونسخه مباشرة.
 - استخدام واجهة العربية والإنجليزية وتصدير التقارير بصيغتي JSON وHTML.
-- مراجعة سجل الإصدارات وروابط التنزيل.
+
+## تنبيه حقوق KERLION في الإصدار v0.7.0
+
+يتضمن الإصدار `v0.7.0` تنبيهًا يظهر عند اكتشاف غياب رابط KERLION الرسمي أو عبارة حقوق التصميم والتطوير في تذييل الأداة، أو عند اكتشاف تغيير فيهما.
+
+- يبدأ عدّ تنازلي مدته 60 ثانية عند ظهور التنبيه.
+- يظل زر «متابعة إلى الأداة» معطّلًا حتى انتهاء العدّ التنازلي.
+- يوضح التنبيه أن استخدام الأداة واستضافتها ومشاركتها وتعديلها وتطويرها مسموح، مع طلب الإبقاء على رابط KERLION الرسمي وعبارة **Designed & developed by KERLION** ظاهرة في التذييل.
+
+يظل المشروع متاحًا بموجب رخصة MIT. يُرجى الرجوع إلى ملف [LICENSE](../LICENSE) للاطلاع على شروط الرخصة.
 
 ## روابط المشروع
 
 - [المستودع على GitHub](https://github.com/kerlion-com/kerlion-theme-runtime-qa)
-- [أحدث إصدار مستقر](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/latest)
+- [الإصدار المستقر الحالي v0.7.0](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/tag/v0.7.0)
 - [جميع الإصدارات](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases)
-- [تنزيل v0.5.0](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/download/v0.5.0/kerlion-theme-runtime-qa-v0.5.0.zip)
 - [موقع KERLION](https://www.kerlionvip.com)
 
 ## المساهمة والتحديث
