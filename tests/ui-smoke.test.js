@@ -72,7 +72,7 @@ const rightsGuard=fs.readFileSync(path.join(__dirname,"../js/rights-guard.js"),"
 assert.match(rightsGuard,/OFFICIAL_URL = "https:\/\/www\.kerlionvip\.com\//);
 assert.match(rightsGuard,/OFFICIAL_CREDIT = "Designed & developed by KERLION"/);
 assert.match(rightsGuard,/MutationObserver/);
-assert.match(rightsGuard,/attribution reminder, not tamper-proof protection/i);
+assert.match(rightsGuard,/آلية التحقق ليست حماية مطلقة/);
 assert.match(rightsGuard,/MIT License/);
 assert.match(rightsGuard,/يمكنك استخدام الأداة مجانًا/);
 assert.match(css,/\.rights-notice-overlay/);
