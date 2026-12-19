@@ -63,7 +63,7 @@ assert.match(css,/\.source-snippet/);
 assert.match(css,/\.source-line\.is-target/);
 assert.match(app,/مقتطف الكود المرتبط/);
 assert.match(app,/Related source code/);
-assert.match(analyzer,/const VERSION = "0\.6\.0"/);
+assert.match(analyzer,/const VERSION = "0\.7\.0"/);
 console.log("PASS source snippets, copy controls, and version checks");
 
 assert.match(html,/<script defer src="js\/rights-guard\.js"><\/script>/);
