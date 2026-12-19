@@ -51,3 +51,17 @@ assert.match(css,/\.cap-grid h3\{grid-column:2;grid-row:1/);
 assert.match(css,/\.cap-grid p\{grid-column:2;grid-row:2/);
 assert.match(css,/\.footer-credit\{display:inline-flex/);
 console.log("PASS application syntax and KERLION footer checks");
+
+
+// Source context is rendered safely, localized, and has a copy control.
+assert.match(app,/renderSourceSnippet/);
+assert.match(app,/data-copy-index/);
+assert.match(app,/navigator\.clipboard\.writeText/);
+assert.match(app,/execCommand\("copy"\)/);
+assert.match(app,/state\.source=source/);
+assert.match(css,/\.source-snippet/);
+assert.match(css,/\.source-line\.is-target/);
+assert.match(app,/مقتطف الكود المرتبط/);
+assert.match(app,/Related source code/);
+assert.match(analyzer,/const VERSION = "0\.6\.0"/);
+console.log("PASS source snippets, copy controls, and version checks");
