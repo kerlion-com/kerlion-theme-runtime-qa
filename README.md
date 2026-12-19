@@ -1,6 +1,6 @@
 # KERLION Theme Runtime QA
 
-![KERLION Theme Runtime QA — Project Banner](assets/KERLION%20Theme%20Runtime%20QA%20v0.1.0.png)
+![KERLION Theme Runtime QA — Project Banner](assets/KERLION%20Theme%20Runtime%20QA.png)
 
 A privacy-first static analyzer for Blogger XML themes. It inspects widget identifiers, widget-scoped includables, include references, repeated markup IDs, and selected Blogger data references — entirely in your browser.
 
@@ -75,7 +75,7 @@ Findings are sorted by severity and source line. The analyzer maps parsed elemen
 .
 ├── assets/
 │   ├── favicon.svg
-│   └── KERLION Theme Runtime QA v0.1.0.png
+│   └── KERLION Theme Runtime QA.png
 ├── js/
 │   ├── analyzer.js
 │   └── app.js
@@ -102,4 +102,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Maintainer
 
-KERLION
+KERLION — https://www.kerlionvip.com
