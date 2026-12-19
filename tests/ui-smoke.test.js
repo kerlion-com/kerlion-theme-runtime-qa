@@ -79,7 +79,7 @@ assert.match(css,/\.rights-notice-overlay/);
 assert.match(css,/\.rights-notice-credit/);
 assert.match(css,/\.rights-notice-url/);
 assert.match(rightsGuard,/تنبيه بخصوص حقوق KERLION/);
-assert.match(rightsGuard,/متابعة إلى الأداة/);
+assert.match(rightsGuard,/متابعة إلى الأداة \(60\)/);\nassert.match(rightsGuard,/NOTICE_WAIT_SECONDS = 60/);\nassert.match(rightsGuard,/disabled: "disabled"/);\nassert.match(rightsGuard,/window\.setInterval/);\nassert.match(rightsGuard,/window\.clearInterval/);\nassert.match(rightsGuard,/continueButton\.disabled = false/);\nassert.doesNotMatch(rightsGuard,/هذا تنبيه توعوي للحفاظ على نسبة العمل إلى مصدره/);\nassert.doesNotMatch(rightsGuard,/آلية التحقق ليست حماية مطلقة/);
 assert.match(css,/\.rights-notice/);
 assert.match(analyzer,/const VERSION = "0\.7\.0"/);
 console.log("PASS KERLION attribution reminder and tamper detection checks");
