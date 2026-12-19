@@ -36,6 +36,7 @@
 
 - [المستودع على GitHub](https://github.com/kerlion-com/kerlion-theme-runtime-qa)
 - [الإصدار المستقر الحالي v0.7.0](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/tag/v0.7.0)
+- [أحدث إصدار مستقر](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/latest)
 - [جميع الإصدارات](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases)
 - [موقع KERLION](https://www.kerlionvip.com)
 
