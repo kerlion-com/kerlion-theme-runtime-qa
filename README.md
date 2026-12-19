@@ -18,6 +18,7 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 - Flag include references whose target does not appear in the theme.
 - List relative resource paths (`href`, `src`, and `poster`) for manual review without making network requests.
 - Provide cautious review signals for Blogger data references outside a small common-root list.
+- Show the related XML source lines under each finding, highlight the reported line, and copy the snippet with one click.
 - Filter findings by severity.
 - Export the report as JSON or standalone HTML.
 - English and Arabic UI, including RTL layout.
