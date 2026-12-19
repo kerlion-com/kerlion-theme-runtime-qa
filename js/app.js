@@ -10,8 +10,7 @@
       browse:"Browse XML file",loadSample:"Load demo theme",localHint:"Your file stays in this browser. It is not uploaded.",orPaste:"OR PASTE XML CONTENT",xmlLabel:"Blogger theme XML",
       xmlPlaceholder:"Paste the complete XML theme here…",noInput:"No theme loaded",analyze:"Analyze theme",report:"ANALYSIS REPORT",reportTitle:"Theme diagnostics",
       exportJson:"Export JSON",exportHtml:"Save report",totalFindings:"TOTAL FINDINGS",allRules:"Across enabled checks",errors:"ERRORS",reviewFirst:"Review these first",
-      warnings:"WARNINGS",potentialIssues:"Potential issues",info:"NOTES",observations:"Useful observations",all:"All",scopeTitle:"Important scope note",
-      scopeText:"This is static XML analysis. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. Findings are diagnostic signals, not a guarantee that a theme is broken.",
+      warnings:"WARNINGS",potentialIssues:"Potential issues",info:"NOTES",observations:"Useful observations",all:"All",
       newAnalysis:"Analyze another theme",whatChecks:"WHAT THIS VERSION CHECKS",checksTitle:"Focused checks, honest results.",capXml:"XML integrity",
       capXmlDesc:"Malformed XML, parser errors, and root element checks.",capWidgets:"Widget structure",capWidgetsDesc:"Widget IDs, types, duplicate IDs, and includable declarations.",
       capRefs:"References",capRefsDesc:"Missing include targets and suspicious Blogger data references.",capMarkup:"Markup signals",
@@ -19,7 +18,7 @@
       reportMeta:"{name} · {widgets} widgets · {includables} includables",fileLoaded:"Loaded: {name} · {size} KB",bytes:"{count} characters",invalidFile:"Choose an XML file.",readError:"Could not read this file.",
       empty:"Paste or choose a theme XML file first.",analyzing:"Analyzing…",failed:"Analysis failed: {message}",severityError:"Error",severityWarning:"Warning",severityInfo:"Note",
       noFindings:"No findings were raised by the current checks.",line:"Line {line}",unknownLine:"Line unavailable",reportFile:"Blogger theme analysis report",
-      saved:"Report saved.",scopeWarning:"Static analysis only"
+      saved:"Report saved."
     },
     ar: {
       local:"تحليل محلي",eyebrow:"تشخيص قوالب بلوجر",title:"اكتشف مشكلات القالب قبل أن تصل إلى زوارك.",
@@ -28,8 +27,7 @@
       browse:"اختيار ملف XML",loadSample:"تحميل قالب تجريبي",localHint:"الملف يظل داخل المتصفح ولا يتم رفعه.",orPaste:"أو الصق محتوى XML",xmlLabel:"ملف XML لقالب Blogger",
       xmlPlaceholder:"الصق محتوى القالب كاملًا هنا…",noInput:"لم يتم تحميل قالب",analyze:"تحليل القالب",report:"تقرير التحليل",reportTitle:"تشخيص القالب",
       exportJson:"تصدير JSON",exportHtml:"حفظ التقرير",totalFindings:"إجمالي النتائج",allRules:"وفق الفحوص المتاحة",errors:"أخطاء",reviewFirst:"ابدأ بمراجعتها",
-      warnings:"تحذيرات",potentialIssues:"مشكلات محتملة",info:"ملاحظات",observations:"معلومات مفيدة",all:"الكل",scopeTitle:"ملاحظة مهمة حول نطاق الفحص",
-      scopeText:"هذا تحليل ثابت لملف XML. لا يشغّل محرك قوالب Blogger على الخادم، ولا يستطيع تأكيد سلوك القالب الفعلي على مدونة منشورة. النتائج مؤشرات تشخيصية وليست دليلًا قاطعًا على وجود عطل.",
+      warnings:"تحذيرات",potentialIssues:"مشكلات محتملة",info:"ملاحظات",observations:"معلومات مفيدة",all:"الكل",
       newAnalysis:"تحليل قالب آخر",whatChecks:"ما الذي يفحصه هذا الإصدار",checksTitle:"فحوص محددة ونتائج واضحة.",capXml:"سلامة XML",
       capXmlDesc:"اكتشاف XML غير السليم وأخطاء المحلل وفحص العنصر الجذر.",capWidgets:"بنية الويدجت",
       capWidgetsDesc:"معرّفات الويدجت وأنواعها وتكرار المعرّفات وتعريفات includable.",capRefs:"المراجع",
@@ -38,7 +36,7 @@
       reportMeta:"{name} · {widgets} ويدجت · {includables} تعريفات includable",fileLoaded:"تم تحميل: {name} · {size} كيلوبايت",bytes:"{count} حرف",invalidFile:"اختر ملف XML.",readError:"تعذرت قراءة الملف.",
       empty:"الصق محتوى القالب أو اختر ملف XML أولًا.",analyzing:"جارٍ التحليل…",failed:"تعذر التحليل: {message}",severityError:"خطأ",severityWarning:"تحذير",severityInfo:"ملاحظة",
       noFindings:"لم ترصد الفحوص الحالية نتائج.",line:"السطر {line}",unknownLine:"السطر غير متاح",reportFile:"تقرير تحليل قالب Blogger",
-      saved:"تم حفظ التقرير.",scopeWarning:"تحليل ثابت فقط"
+      saved:"تم حفظ التقرير."
     }
   };
   const findingTranslations = {
@@ -179,7 +177,7 @@
     if(!state.report)return;
     const r=state.report;
     const rows=r.findings.map(f=>'<tr><td>'+escapeHtml(f.severity)+'</td><td>'+escapeHtml(f.code)+'</td><td>'+escapeHtml(f.title)+'</td><td>'+escapeHtml(f.message)+'</td><td>'+(f.line||"—")+'</td></tr>').join("");
-    const html='<!doctype html><html><head><meta charset="utf-8"><title>KERLION Theme QA Report</title><style>body{font:14px system-ui;max-width:1100px;margin:40px auto;padding:0 20px;color:#182438}table{border-collapse:collapse;width:100%}td,th{padding:9px;border:1px solid #d9e0e9;text-align:left}th{background:#eef3f9}.note{background:#fff8e8;padding:14px;margin:20px 0}</style></head><body><h1>KERLION Theme Runtime QA</h1><p>Generated '+escapeHtml(r.analyzedAt)+' · '+escapeHtml(r.version)+'</p><p>Widgets: '+r.summary.widgets+' · Includables: '+r.summary.includables+' · Findings: '+r.summary.findings+'</p><div class="note">Static XML analysis only. This report does not execute Blogger server-side templates or prove runtime behavior.</div><table><thead><tr><th>Severity</th><th>Code</th><th>Finding</th><th>Details</th><th>Line</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
+    const html='<!doctype html><html><head><meta charset="utf-8"><title>KERLION Theme QA Report</title><style>body{font:14px system-ui;max-width:1100px;margin:40px auto;padding:0 20px;color:#182438}table{border-collapse:collapse;width:100%}td,th{padding:9px;border:1px solid #d9e0e9;text-align:left}th{background:#eef3f9}.note{background:#fff8e8;padding:14px;margin:20px 0}</style></head><body><h1>KERLION Theme Runtime QA</h1><p>Generated '+escapeHtml(r.analyzedAt)+' · '+escapeHtml(r.version)+'</p><p>Widgets: '+r.summary.widgets+' · Includables: '+r.summary.includables+' · Findings: '+r.summary.findings+'</p><table><thead><tr><th>Severity</th><th>Code</th><th>Finding</th><th>Details</th><th>Line</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
     download(html,"kerlion-theme-qa-report.html","text/html;charset=utf-8");
   }
   function reset(){$("results").hidden=true;$("xmlInput").value="";state.fileName="";state.report=null;state.filter="all";setError("");updateInputMeta();window.scrollTo({top:0,behavior:"smooth"});}
