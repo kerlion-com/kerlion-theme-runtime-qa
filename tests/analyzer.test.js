@@ -146,4 +146,32 @@ test("does not report decorative or explicitly hidden images",()=>{
  assert.equal(r.summary.imagesMissingAlt,0);
 });
 
+
+test("ignores HTML elements that share Blogger directive local names",()=>{
+ const htmlWidget=element("widget",{id:"Custom1",type:"Custom"});
+ const htmlSection=element("section",{id:"custom",class:"custom"},[htmlWidget]);
+ setDoc(element("html",{},[htmlSection]));
+ const r=api.analyze("<html><section id='custom'><widget id='Custom1' type='Custom'/></section></html>");
+ assert.equal(r.summary.widgets,0);
+ assert.equal(r.summary.sections,0);
+ assert.ok(r.findings.some(x=>x.code==="NO_WIDGETS_FOUND"));
+});
+
+test("uses the nearest widget scope for nested widget includables",()=>{
+ const nested=element("b:widget",{id:"Nested1",type:"Nested"},[element("b:includable",{id:"nestedOnly"})]);
+ const outerInc=element("b:includable",{id:"outerMain"},[nested]);
+ const outer=element("b:widget",{id:"Outer1",type:"Outer"},[outerInc]);
+ setDoc(element("html",{},[outer]));
+ const r=api.analyze("<html><b:widget id='Outer1'><b:includable id='outerMain'><b:widget id='Nested1'><b:includable id='nestedOnly'/></b:widget></b:includable></b:widget></html>");
+ assert.equal(r.findings.filter(x=>x.code==="INCLUDE_SCOPE_REVIEW").length,0);
+ // The nested widget's includable must not make its target local to the outer widget.
+ const call=element("b:include",{name:"nestedOnly"});
+ const nestedCallInc=element("b:includable",{id:"outerMain"},[call]);
+ const nestedWidget=element("b:widget",{id:"Outer2",type:"Outer"},[nestedCallInc]);
+ const targetWidget=element("b:widget",{id:"Nested2",type:"Nested"},[element("b:includable",{id:"nestedOnly"})]);
+ setDoc(element("html",{},[nestedWidget,targetWidget]));
+ const scoped=api.analyze("<html><b:widget id='Outer2'><b:includable id='outerMain'><b:include name='nestedOnly'/></b:includable></b:widget><b:widget id='Nested2'><b:includable id='nestedOnly'/></b:widget></html>");
+ assert.ok(scoped.findings.some(x=>x.code==="INCLUDE_SCOPE_REVIEW"&&x.evidence==="nestedOnly"));
+});
+
 console.log("All analyzer tests passed.");
