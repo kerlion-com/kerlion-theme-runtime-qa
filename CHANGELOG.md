@@ -5,7 +5,7 @@
 - Added a bilingual KERLION attribution reminder when the footer credit or official website link is missing or changed.
 - Added a lightweight DOM mutation check to detect common footer edits during the current page session.
 - Kept the MIT License and existing permission to use, host, share, customize, and improve the tool.
-- Clarified that the reminder is advisory and does not provide tamper-proof protection.
+- Clarified that the reminder is advisory and does not provide tamper-proof protection.\n- Refined the bilingual notice layout and Arabic wording, with a clearly separated official URL and attribution line.
 
 
 ## [0.6.0] - In development
