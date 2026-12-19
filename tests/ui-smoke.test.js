@@ -72,10 +72,14 @@ const rightsGuard=fs.readFileSync(path.join(__dirname,"../js/rights-guard.js"),"
 assert.match(rightsGuard,/OFFICIAL_URL = "https:\/\/www\.kerlionvip\.com\//);
 assert.match(rightsGuard,/OFFICIAL_CREDIT = "Designed & developed by KERLION"/);
 assert.match(rightsGuard,/MutationObserver/);
-assert.match(rightsGuard,/attribution reminder, not tamper-proof protection/i);
-assert.match(rightsGuard,/MIT License/);
-assert.match(rightsGuard,/يمكنك استخدام الأداة واستضافتها ومشاركتها/);
+assert.match(rightsGuard,/آلية التحقق ليست حماية مطلقة/);
+assert.match(rightsGuard,/رخصة MIT/);
+assert.match(rightsGuard,/يمكنك استخدام الأداة مجانًا/);
 assert.match(css,/\.rights-notice-overlay/);
+assert.match(css,/\.rights-notice-credit/);
+assert.match(css,/\.rights-notice-url/);
+assert.match(rightsGuard,/تنبيه بخصوص حقوق KERLION/);
+assert.match(rightsGuard,/متابعة إلى الأداة/);
 assert.match(css,/\.rights-notice/);
 assert.match(analyzer,/const VERSION = "0\.7\.0"/);
 console.log("PASS KERLION attribution reminder and tamper detection checks");
