@@ -9,8 +9,9 @@ vm.createContext(context);
 vm.runInContext(source,context);
 const api=context.window.KerlionThemeQA;
 
-function element(name,attributes={},children=[]){
-  const node={nodeName:name,localName:name.split(":").pop(),children,parentElement:null,getAttribute(k){return Object.hasOwn(attributes,k)?attributes[k]:null;},getElementsByTagName(tag){const out=[];const walk=n=>n.children.forEach(c=>{if(tag==="*"||c.localName===tag)out.push(c);walk(c);});walk(this);return out;},closest(tag){let n=this.parentElement;while(n){if(n.localName===tag)return n;n=n.parentElement;}return null;}};
+const BLOGGER_NAMESPACE="http://www.google.com/2005/gml";
+function element(name,attributes={},children=[],namespaceURI=name.startsWith("b:")?BLOGGER_NAMESPACE:null){
+  const node={nodeName:name,localName:name.split(":").pop(),namespaceURI,children,parentElement:null,getAttribute(k){return Object.hasOwn(attributes,k)?attributes[k]:null;},getElementsByTagName(tag){const out=[];const walk=n=>n.children.forEach(c=>{if(tag==="*"||c.localName===tag)out.push(c);walk(c);});walk(this);return out;},closest(tag){let n=this.parentElement;while(n){if(n.localName===tag)return n;n=n.parentElement;}return null;}};
   children.forEach(c=>c.parentElement=node);return node;
 }
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
@@ -146,6 +147,13 @@ test("does not report decorative or explicitly hidden images",()=>{
  assert.equal(r.summary.imagesMissingAlt,0);
 });
 
+
+test("ignores prefixed elements that use a non-Blogger namespace",()=>{
+ const foreignWidget=element("b:widget",{id:"Foreign1",type:"Foreign"},[], "urn:example:foreign");
+ setDoc(element("html",{},[foreignWidget]));
+ const r=api.analyze("<html><b:widget id='Foreign1' type='Foreign'/></html>");
+ assert.equal(r.summary.widgets,0);
+});
 
 test("ignores HTML elements that share Blogger directive local names",()=>{
  const htmlWidget=element("widget",{id:"Custom1",type:"Custom"});
