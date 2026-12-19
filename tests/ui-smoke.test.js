@@ -35,7 +35,7 @@ const guide=fs.readFileSync(path.join(__dirname,"../docs/README.ar.md"),"utf8");
 assert.match(html,/KERLION Theme Runtime QA/);
 assert.match(guide,/https:\/\/www\.kerlionvip\.com\/2026\/12\/kerlion-blogger-theme-analyzer\.html/);
 assert.match(guide,/releases\/latest/);
-assert.match(guide,/Static Analysis|التحليل الثابت/);
+assert.match(guide,/ما الذي يغطيه الدليل/);
 const readme=fs.readFileSync(path.join(__dirname,"../README.md"),"utf8");
 assert.match(readme,/docs\/README\.ar\.md/);
 assert.match(readme,/Read our Arabic developer guide in this repository/);
