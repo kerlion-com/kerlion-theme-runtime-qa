@@ -4,7 +4,7 @@
 
 A privacy-first static analyzer for Blogger XML themes. It inspects widget identifiers, widget-scoped includables, include references, repeated markup IDs, and selected Blogger data references — entirely in your browser.
 
-**Current stable release:** [v0.6.0](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/tag/v0.6.0)
+**Current stable release:** [v0.7.0](https://github.com/kerlion-com/kerlion-theme-runtime-qa/releases/tag/v0.7.0)
 
 ## Features
 
@@ -24,6 +24,14 @@ A privacy-first static analyzer for Blogger XML themes. It inspects widget ident
 - English and Arabic UI, including RTL layout.
 - Local-only file handling; the theme is not uploaded to a server.
 - No runtime dependencies or package installation.
+
+## KERLION attribution reminder
+
+The tool displays an attribution reminder when its official KERLION footer link or credit appears to be missing or changed. The reminder includes a 60-second countdown before the **Continue to the tool** button becomes available.
+
+You are welcome to use, host, share, customize, and improve the tool. KERLION requests that the official website link and the original **Designed & developed by KERLION** credit remain visible in the tool's footer.
+
+The project remains licensed under the MIT License. See [LICENSE](LICENSE) for the license terms.
 
 ## Arabic developer guide
 
@@ -78,7 +86,8 @@ Findings are sorted by severity and source line. The analyzer maps parsed elemen
 │   └── KERLION Theme Runtime QA.png
 ├── js/
 │   ├── analyzer.js
-│   └── app.js
+│   ├── app.js
+│   └── rights-guard.js
 ├── tests/
 │   ├── analyzer.test.js
 │   └── ui-smoke.test.js

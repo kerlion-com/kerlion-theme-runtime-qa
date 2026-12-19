@@ -34,7 +34,7 @@ console.log("PASS local resource diagnostic check");
 const guide=fs.readFileSync(path.join(__dirname,"../docs/README.ar.md"),"utf8");
 assert.match(html,/KERLION Theme Runtime QA/);
 assert.match(guide,/https:\/\/www\.kerlionvip\.com\/2026\/12\/kerlion-blogger-theme-analyzer\.html/);
-assert.match(guide,/releases\/latest/);
+assert.match(guide,/releases\/(latest|tag\/v0\.7\.0)/);
 assert.match(guide,/KERLION Theme Runtime QA/);
 const readme=fs.readFileSync(path.join(__dirname,"../README.md"),"utf8");
 assert.match(readme,/docs\/README\.ar\.md/);
