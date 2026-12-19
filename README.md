@@ -5,7 +5,6 @@
 
 A privacy-first static analyzer for Blogger XML themes. It inspects widget identifiers, widget-scoped includables, include references, repeated markup IDs, and selected Blogger data references — entirely in your browser.
 
-> **Important:** Version 0.5.1 performs static XML analysis in the browser. It does not execute Blogger's server-side template engine and cannot confirm runtime behavior on a published blog. The project name describes the longer-term direction, not a capability claimed by this first release.
 
 ## Features
 
