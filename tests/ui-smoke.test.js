@@ -73,7 +73,7 @@ assert.match(rightsGuard,/OFFICIAL_URL = "https:\/\/www\.kerlionvip\.com\//);
 assert.match(rightsGuard,/OFFICIAL_CREDIT = "Designed & developed by KERLION"/);
 assert.match(rightsGuard,/MutationObserver/);
 assert.match(rightsGuard,/آلية التحقق ليست حماية مطلقة/);
-assert.match(rightsGuard,/MIT License/);
+assert.match(rightsGuard,/رخصة MIT/);
 assert.match(rightsGuard,/يمكنك استخدام الأداة مجانًا/);
 assert.match(css,/\.rights-notice-overlay/);
 assert.match(css,/\.rights-notice-credit/);
