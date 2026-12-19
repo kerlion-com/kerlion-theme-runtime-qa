@@ -44,3 +44,15 @@ footer{justify-content:center;align-items:center;padding:22px 24px}
 
 /* v0.6.0 source context panels */
 .source-snippet{min-width:0;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1320}.source-snippet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700}.source-snippet-head .button{flex:0 0 auto;padding:6px 10px;font-size:12px}.source-snippet pre{margin:0;padding:10px 0;max-width:100%;overflow-x:auto;color:#d8e6f8;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}.source-snippet pre code{display:block;min-width:max-content;padding:0;background:transparent;color:inherit}.source-line{display:grid;grid-template-columns:3.5em minmax(0,1fr);padding:0 12px 0 0}.source-line-number{padding-right:12px;text-align:right;color:#70839b;user-select:none}.source-line-code{white-space:pre;padding-right:12px}.source-line.is-target{background:#29466a}.source-line.is-target .source-line-number{color:#fff;font-weight:700}.light .source-snippet{background:#f7f9fc;border-color:#d5dfeb}.light .source-snippet pre{color:#263b56}.light .source-line.is-target{background:#dceaff}.light .source-line.is-target .source-line-number{color:#1d477a}.light .source-snippet-head{border-color:#d5dfeb}@media(max-width:460px){.source-snippet-head{align-items:flex-start}.source-snippet-head .button{font-size:11px;padding:6px 8px}.source-snippet pre{font-size:11px}}
+
+/* v0.7.0 KERLION attribution reminder */
+.rights-notice-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(3,8,16,.78);backdrop-filter:blur(7px)}
+.rights-notice{width:min(100%,620px);max-height:min(90vh,760px);overflow:auto;padding:26px;border:1px solid #54749a;border-radius:16px;background:#142238;color:#edf3fb;box-shadow:0 24px 90px #0009}
+.rights-notice h2{margin:0 0 14px;font-size:21px;color:#9fc2ff}
+.rights-notice p{font-size:14px;line-height:1.8;margin:12px 0}
+.rights-notice small{display:block;margin:16px 0;color:#a9b8ca;font-size:12px;line-height:1.7}
+.rights-notice .button{margin-top:8px}
+.light .rights-notice{background:#fff;color:#172439;border-color:#c4d4e8}
+.light .rights-notice h2{color:#315f9e}
+.light .rights-notice small{color:#61728a}
+@media(max-width:460px){.rights-notice{padding:20px}.rights-notice h2{font-size:19px}.rights-notice p{font-size:13px}}
