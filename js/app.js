@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
-  const state = { report: null, filter: "all", fileName: "" };
+  const state = { report: null, filter: "all", fileName: "", source: "", snippets: [] };
   const translations = {
     en: {
       local:"LOCAL ANALYSIS",eyebrow:"BLOGGER THEME DIAGNOSTICS",title:"Find theme issues before they reach your readers.",
@@ -17,7 +17,7 @@
       capMarkupDesc:"Duplicate HTML IDs, structural signals, and missing image alternative text.",
       reportMeta:"{name} · {widgets} widgets · {includables} includables",fileLoaded:"Loaded: {name} · {size} KB",bytes:"{count} characters",invalidFile:"Choose an XML file.",readError:"Could not read this file.",
       empty:"Paste or choose a theme XML file first.",analyzing:"Analyzing…",failed:"Analysis failed: {message}",severityError:"Error",severityWarning:"Warning",severityInfo:"Note",
-      noFindings:"No findings were raised by the current checks.",line:"Line {line}",unknownLine:"Line unavailable",reportFile:"Blogger theme analysis report",
+      noFindings:"No findings were raised by the current checks.",line:"Line {line}",unknownLine:"Line unavailable",codeLabel:"Related source code",copyCode:"Copy code",copied:"Copied",copyFailed:"Copy failed",reportFile:"Blogger theme analysis report",
       saved:"Report saved."
     },
     ar: {
@@ -35,7 +35,7 @@
       capMarkupDesc:"تكرار معرّفات HTML ومؤشرات البنية وغياب النص البديل للصور.",
       reportMeta:"{name} · {widgets} ويدجت · {includables} تعريفات includable",fileLoaded:"تم تحميل: {name} · {size} كيلوبايت",bytes:"{count} حرف",invalidFile:"اختر ملف XML.",readError:"تعذرت قراءة الملف.",
       empty:"الصق محتوى القالب أو اختر ملف XML أولًا.",analyzing:"جارٍ التحليل…",failed:"تعذر التحليل: {message}",severityError:"خطأ",severityWarning:"تحذير",severityInfo:"ملاحظة",
-      noFindings:"لم ترصد الفحوص الحالية نتائج.",line:"السطر {line}",unknownLine:"السطر غير متاح",reportFile:"تقرير تحليل قالب Blogger",
+      noFindings:"لم ترصد الفحوص الحالية نتائج.",line:"السطر {line}",unknownLine:"السطر غير متاح",codeLabel:"مقتطف الكود المرتبط",copyCode:"نسخ الكود",copied:"تم النسخ",copyFailed:"تعذر النسخ",reportFile:"تقرير تحليل قالب Blogger",
       saved:"تم حفظ التقرير."
     }
   };
@@ -128,6 +128,47 @@
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   }
+  function getSourceSnippet(line) {
+    if (!line || !state.source) return null;
+    const lines=state.source.split(/\r\n|\n|\r/);
+    const target=Math.min(Math.max(line-1,0),lines.length-1);
+    const start=Math.max(0,target-2);
+    const end=Math.min(lines.length,target+3);
+    return { startLine:start+1, targetLine:target+1, lines:lines.slice(start,end) };
+  }
+  function renderSourceSnippet(f) {
+    const snippet=getSourceSnippet(f.line);
+    if (!snippet) return "";
+    const index=state.snippets.push(snippet.lines.join("\n"))-1;
+    const rows=snippet.lines.map((line,i)=>{
+      const number=snippet.startLine+i;
+      return '<span class="source-line'+(number===snippet.targetLine?' is-target':'')+'"><span class="source-line-number">'+number+'</span><span class="source-line-code">'+(line?escapeHtml(line):'&nbsp;')+'</span></span>';
+    }).join("");
+    return '<div class="source-snippet"><div class="source-snippet-head"><span>'+escapeHtml(t("codeLabel"))+'</span><button class="button button-quiet copy-code" type="button" data-copy-index="'+index+'">'+escapeHtml(t("copyCode"))+'</button></div><pre><code>'+rows+'</code></pre></div>';
+  }
+  async function copySnippet(index, button) {
+    const value=state.snippets[index];
+    if (typeof value!=="string") return;
+    let copied=false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+        copied=true;
+      } else {
+        const field=document.createElement("textarea");
+        field.value=value;
+        field.setAttribute("readonly","");
+        field.style.position="fixed";
+        field.style.opacity="0";
+        document.body.appendChild(field);
+        field.select();
+        copied=document.execCommand("copy");
+        field.remove();
+      }
+    } catch (_) { copied=false; }
+    button.textContent=t(copied?"copied":"copyFailed");
+    window.setTimeout(()=>{ if(button.isConnected) button.textContent=t("copyCode"); },1400);
+  }
   function renderReport() {
     const report=state.report;
     $("totalCount").textContent=report.summary.findings;
@@ -138,13 +179,14 @@
     const found=report.findings.filter(f=>state.filter==="all"||f.severity===state.filter);
     $("visibleCount").textContent=found.length+" / "+report.findings.length;
     $("filterButtons").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.filter===state.filter));
+    state.snippets=[];
     if(!found.length){$("findingList").innerHTML='<div class="empty-state">'+escapeHtml(t("noFindings"))+'</div>';return;}
     $("findingList").innerHTML=found.map(f=>{
       const severity=t("severity"+f.severity[0].toUpperCase()+f.severity.slice(1));
       const localized=findingTranslations[lang]&&findingTranslations[lang][f.code];
       const title=localized?localized[0]:f.title;
       const message=localized?localized[1]:f.message;
-      return '<article class="finding '+f.severity+'"><span class="finding-mark"></span><div class="finding-content"><div class="finding-top"><h3>'+escapeHtml(title)+'</h3><span class="severity">'+escapeHtml(severity)+'</span><code>'+escapeHtml(f.code)+'</code></div><p>'+escapeHtml(message)+'</p>'+(f.evidence?'<p><code>'+escapeHtml(f.evidence)+'</code></p>':'')+'<div class="location">'+escapeHtml(f.line?format("line",{line:f.line}):t("unknownLine"))+'</div></div></article>';
+      return '<article class="finding '+f.severity+'"><span class="finding-mark"></span><div class="finding-content"><div class="finding-top"><h3>'+escapeHtml(title)+'</h3><span class="severity">'+escapeHtml(severity)+'</span><code>'+escapeHtml(f.code)+'</code></div><p>'+escapeHtml(message)+'</p>'+(f.evidence?'<p><code>'+escapeHtml(f.evidence)+'</code></p>':'')+'<div class="location">'+escapeHtml(f.line?format("line",{line:f.line}):t("unknownLine"))+'</div>'+renderSourceSnippet(f)+'</div></article>';
     }).join("");
   }
   function analyze() {
@@ -155,6 +197,7 @@
     button.disabled=true;
     button.querySelector("span").textContent=t("analyzing");
     try {
+      state.source=source;
       state.report=window.KerlionThemeQA.analyze(source);
       state.filter="all";
       $("results").hidden=false;
@@ -180,7 +223,7 @@
     const html='<!doctype html><html><head><meta charset="utf-8"><title>KERLION Theme QA Report</title><style>body{font:14px system-ui;max-width:1100px;margin:40px auto;padding:0 20px;color:#182438}table{border-collapse:collapse;width:100%}td,th{padding:9px;border:1px solid #d9e0e9;text-align:left}th{background:#eef3f9}.note{background:#fff8e8;padding:14px;margin:20px 0}</style></head><body><h1>KERLION Theme Runtime QA</h1><p>Generated '+escapeHtml(r.analyzedAt)+' · '+escapeHtml(r.version)+'</p><p>Widgets: '+r.summary.widgets+' · Includables: '+r.summary.includables+' · Findings: '+r.summary.findings+'</p><table><thead><tr><th>Severity</th><th>Code</th><th>Finding</th><th>Details</th><th>Line</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
     download(html,"kerlion-theme-qa-report.html","text/html;charset=utf-8");
   }
-  function reset(){$("results").hidden=true;$("xmlInput").value="";state.fileName="";state.report=null;state.filter="all";setError("");updateInputMeta();window.scrollTo({top:0,behavior:"smooth"});}
+  function reset(){$("results").hidden=true;$("xmlInput").value="";state.fileName="";state.report=null;state.source="";state.snippets=[];state.filter="all";setError("");updateInputMeta();window.scrollTo({top:0,behavior:"smooth"});}
   $("chooseFile").addEventListener("click",()=> $("fileInput").click());
   $("loadSample").addEventListener("click",loadSample);
   $("fileInput").addEventListener("change",e=>loadFile(e.target.files[0]));
@@ -189,6 +232,7 @@
   $("languageToggle").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";applyLanguage();});
   $("themeToggle").addEventListener("click",()=>document.body.classList.toggle("light"));
   $("filterButtons").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;state.filter=b.dataset.filter;renderReport();});
+  $("findingList").addEventListener("click",e=>{const b=e.target.closest("button[data-copy-index]");if(!b)return;copySnippet(Number(b.dataset.copyIndex),b);});
   $("exportJson").addEventListener("click",exportJson);
   $("exportHtml").addEventListener("click",exportHtml);
   $("newAnalysis").addEventListener("click",reset);
