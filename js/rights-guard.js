@@ -70,6 +70,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["href"]
+    attributeFilter: ["href"],
+    characterData: true
   });
 })();
