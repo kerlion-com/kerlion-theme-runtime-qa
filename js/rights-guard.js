@@ -3,6 +3,7 @@
 
   const OFFICIAL_URL = "https://www.kerlionvip.com/";
   const OFFICIAL_CREDIT = "Designed & developed by KERLION";
+  const NOTICE_WAIT_SECONDS = 60;
   let noticeShown = false;
 
   function hasOfficialCredit() {
@@ -55,16 +56,38 @@
 
     const english = makeText("p", "rights-notice-english", "You are welcome to use, host, share, customize, and improve this tool. Please keep the official KERLION website link and the original design and development credit visible at the bottom of the tool.", { lang: "en", dir: "ltr" });
 
-    const note = makeText("small", "rights-notice-note", "هذا تنبيه توعوي للحفاظ على نسبة العمل إلى مصدره. آلية التحقق ليست حماية مطلقة، ويظل المشروع متاحًا بموجب رخصة MIT.", { lang: "ar", dir: "rtl" });
-
-    const continueButton = makeText("button", "button button-primary rights-notice-continue", "متابعة إلى الأداة", { type: "button" });
+    const continueButton = makeText(
+      "button",
+      "button button-primary rights-notice-continue",
+      "متابعة إلى الأداة (60)",
+      { type: "button", disabled: "disabled", "aria-live": "off" }
+    );
     continueButton.addEventListener("click", function () {
+      if (continueButton.disabled) return;
       overlay.remove();
     });
 
-    dialog.append(heading, message, credit, english, note, continueButton);
+    dialog.append(heading, message, credit, english, continueButton);
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
+
+    let secondsRemaining = NOTICE_WAIT_SECONDS;
+    const countdownStartedAt = Date.now();
+    const countdownId = window.setInterval(function () {
+      const elapsedSeconds = Math.floor((Date.now() - countdownStartedAt) / 1000);
+      secondsRemaining = Math.max(0, NOTICE_WAIT_SECONDS - elapsedSeconds);
+
+      if (secondsRemaining > 0) {
+        continueButton.textContent = "متابعة إلى الأداة (" + secondsRemaining + ")";
+        return;
+      }
+
+      window.clearInterval(countdownId);
+      continueButton.disabled = false;
+      continueButton.textContent = "متابعة إلى الأداة";
+      continueButton.removeAttribute("aria-live");
+    }, 250);
+
     continueButton.focus();
   }
 
