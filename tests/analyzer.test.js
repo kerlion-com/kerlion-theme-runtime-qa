@@ -9,8 +9,9 @@ vm.createContext(context);
 vm.runInContext(source,context);
 const api=context.window.KerlionThemeQA;
 
-function element(name,attributes={},children=[]){
-  const node={nodeName:name,localName:name.split(":").pop(),children,parentElement:null,getAttribute(k){return Object.hasOwn(attributes,k)?attributes[k]:null;},getElementsByTagName(tag){const out=[];const walk=n=>n.children.forEach(c=>{if(tag==="*"||c.localName===tag)out.push(c);walk(c);});walk(this);return out;},closest(tag){let n=this.parentElement;while(n){if(n.localName===tag)return n;n=n.parentElement;}return null;}};
+const BLOGGER_NAMESPACE="http://www.google.com/2005/gml";
+function element(name,attributes={},children=[],namespaceURI=name.startsWith("b:")?BLOGGER_NAMESPACE:null){
+  const node={nodeName:name,localName:name.split(":").pop(),namespaceURI,children,parentElement:null,getAttribute(k){return Object.hasOwn(attributes,k)?attributes[k]:null;},getElementsByTagName(tag){const out=[];const walk=n=>n.children.forEach(c=>{if(tag==="*"||c.localName===tag)out.push(c);walk(c);});walk(this);return out;},closest(tag){let n=this.parentElement;while(n){if(n.localName===tag)return n;n=n.parentElement;}return null;}};
   children.forEach(c=>c.parentElement=node);return node;
 }
 function setDoc(root){documentStub={documentElement:root,getElementsByTagName(tag){if(tag==="parsererror")return [];return [root,...root.getElementsByTagName(tag)];}};}
@@ -144,6 +145,41 @@ test("does not report decorative or explicitly hidden images",()=>{
  assert.equal(r.findings.filter(x=>x.code==="IMAGE_ALT_MISSING").length,0);
  assert.equal(r.summary.images,3);
  assert.equal(r.summary.imagesMissingAlt,0);
+});
+
+
+test("ignores prefixed elements that use a non-Blogger namespace",()=>{
+ const foreignWidget=element("b:widget",{id:"Foreign1",type:"Foreign"},[], "urn:example:foreign");
+ setDoc(element("html",{},[foreignWidget]));
+ const r=api.analyze("<html><b:widget id='Foreign1' type='Foreign'/></html>");
+ assert.equal(r.summary.widgets,0);
+});
+
+test("ignores HTML elements that share Blogger directive local names",()=>{
+ const htmlWidget=element("widget",{id:"Custom1",type:"Custom"});
+ const htmlSection=element("section",{id:"custom",class:"custom"},[htmlWidget]);
+ setDoc(element("html",{},[htmlSection]));
+ const r=api.analyze("<html><section id='custom'><widget id='Custom1' type='Custom'/></section></html>");
+ assert.equal(r.summary.widgets,0);
+ assert.equal(r.summary.sections,0);
+ assert.ok(r.findings.some(x=>x.code==="NO_WIDGETS_FOUND"));
+});
+
+test("uses the nearest widget scope for nested widget includables",()=>{
+ const nested=element("b:widget",{id:"Nested1",type:"Nested"},[element("b:includable",{id:"nestedOnly"})]);
+ const outerInc=element("b:includable",{id:"outerMain"},[nested]);
+ const outer=element("b:widget",{id:"Outer1",type:"Outer"},[outerInc]);
+ setDoc(element("html",{},[outer]));
+ const r=api.analyze("<html><b:widget id='Outer1'><b:includable id='outerMain'><b:widget id='Nested1'><b:includable id='nestedOnly'/></b:widget></b:includable></b:widget></html>");
+ assert.equal(r.findings.filter(x=>x.code==="INCLUDE_SCOPE_REVIEW").length,0);
+ // The nested widget's includable must not make its target local to the outer widget.
+ const call=element("b:include",{name:"nestedOnly"});
+ const nestedCallInc=element("b:includable",{id:"outerMain"},[call]);
+ const nestedWidget=element("b:widget",{id:"Outer2",type:"Outer"},[nestedCallInc]);
+ const targetWidget=element("b:widget",{id:"Nested2",type:"Nested"},[element("b:includable",{id:"nestedOnly"})]);
+ setDoc(element("html",{},[nestedWidget,targetWidget]));
+ const scoped=api.analyze("<html><b:widget id='Outer2'><b:includable id='outerMain'><b:include name='nestedOnly'/></b:includable></b:widget><b:widget id='Nested2'><b:includable id='nestedOnly'/></b:widget></html>");
+ assert.ok(scoped.findings.some(x=>x.code==="INCLUDE_SCOPE_REVIEW"&&x.evidence==="nestedOnly"));
 });
 
 console.log("All analyzer tests passed.");
