@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  const VERSION = "0.6.0";
+  const VERSION = "0.7.0";  const VERSION = "0.6.0";
   const KNOWN_BLOGGER_DATA_ROOTS = new Set([
     "blog", "posts", "post", "page", "pages", "comments", "comment",
     "labels", "label", "search", "view", "widgets", "messages"
