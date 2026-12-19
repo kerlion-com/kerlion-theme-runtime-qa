@@ -11,6 +11,16 @@
     return node && (node.localName || node.nodeName || "").split(":").pop();
   }
 
+  // Blogger theme directives belong to the Google Blogger template namespace.
+  // Prefix spelling is intentionally ignored; namespace identity is not.
+  const BLOGGER_NAMESPACE = "http://www.google.com/2005/gml";
+  function isBloggerElement(node, expectedLocalName) {
+    if (!node || localName(node) !== expectedLocalName) return false;
+    if (node.namespaceURI) return node.namespaceURI === BLOGGER_NAMESPACE;
+    // Compatibility for lightweight DOM implementations used by tests.
+    return typeof node.nodeName === "string" && node.nodeName.includes(":");
+  }
+
   function attr(node, name) {
     return node && node.getAttribute ? node.getAttribute(name) : null;
   }
@@ -143,10 +153,28 @@
   function nearestAncestor(node, expectedLocalName) {
     let current = node && node.parentElement;
     while (current) {
-      if (localName(current) === expectedLocalName) return current;
+      if (isBloggerElement(current, expectedLocalName)) return current;
       current = current.parentElement;
     }
     return null;
+  }
+
+  function nearestWidget(node) {
+    return nearestAncestor(node, "widget");
+  }
+
+  function getOwnedIncludables(widget) {
+    const descendants = Array.from(widget.getElementsByTagName("*"));
+    return descendants.filter(node =>
+      isBloggerElement(node, "includable") && nearestWidget(node) === widget
+    );
+  }
+
+  function getOwnedWidgets(section) {
+    const descendants = Array.from(section.getElementsByTagName("*"));
+    return descendants.filter(node =>
+      isBloggerElement(node, "widget") && nearestAncestor(node, "section") === section
+    );
   }
 
   function maskXmlComments(source) {
@@ -194,9 +222,9 @@
       const location = locations.get(node);
       return location ? location.line : null;
     };
-    const widgets = elements.filter(node => localName(node) === "widget");
-    const includables = elements.filter(node => localName(node) === "includable");
-    const includeCalls = elements.filter(node => localName(node) === "include");
+    const widgets = elements.filter(node => isBloggerElement(node, "widget"));
+    const includables = elements.filter(node => isBloggerElement(node, "includable"));
+    const includeCalls = elements.filter(node => isBloggerElement(node, "include"));
     const widgetIds = new Map();
     const includableIds = new Map();
     const includablesByScope = new Map();
@@ -221,11 +249,9 @@
       }
 
       const localIds = new Set();
-      for (const child of Array.from(widget.getElementsByTagName("*"))) {
-        if (localName(child) === "includable") {
-          const childId = attr(child, "id");
-          if (childId) localIds.add(childId);
-        }
+      for (const child of getOwnedIncludables(widget)) {
+        const childId = attr(child, "id");
+        if (childId) localIds.add(childId);
       }
       widgetScopeIds.set(widget, localIds);
     }
@@ -276,7 +302,7 @@
         continue;
       }
 
-      const ownerWidget = nearestAncestor(call, "widget");
+      const ownerWidget = nearestWidget(call);
       const localIds = ownerWidget ? widgetScopeIds.get(ownerWidget) : null;
       const globallyDeclared = includableIds.has(name);
       const locallyDeclared = localIds && localIds.has(name);
@@ -292,7 +318,7 @@
 
     const allIdNodes = elements.filter(node => attr(node, "id"));
     for (const node of allIdNodes) {
-      if (localName(node) === "widget" || localName(node) === "includable") continue;
+      if (isBloggerElement(node, "widget") || isBloggerElement(node, "includable")) continue;
       const id = attr(node, "id");
       const line = sourceLine(node);
       if (!htmlIds.has(id)) htmlIds.set(id, []);
@@ -351,13 +377,11 @@
       }
     }
 
-    const sections = elements.filter(node => localName(node) === "section");
+    const sections = elements.filter(node => isBloggerElement(node, "section"));
     const sectionsWithoutClass = sections.filter(node => !attr(node, "class"));
     const widgetSectionCounts = new Map();
     const widgetsOutsideSection = widgets.filter(widget => !nearestAncestor(widget, "section"));
-    const sectionsWithoutWidgets = sections.filter(section =>
-      !Array.from(section.getElementsByTagName("*")).some(node => localName(node) === "widget")
-    );
+    const sectionsWithoutWidgets = sections.filter(section => getOwnedWidgets(section).length === 0);
 
     for (const widget of widgets) {
       const section = nearestAncestor(widget, "section");
