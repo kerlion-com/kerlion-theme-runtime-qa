@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - In development
+
+- Added source-code context below each finding, with the reported line highlighted and a copy button for the displayed snippet.
+- Added responsive code panels and Arabic/English labels for the new source context controls.
+- Updated the analyzer report version to 0.6.0.
+
+
 ## [0.5.1] - In development
 
 - Fixed a JavaScript syntax error in the demo XML string that prevented the application script from loading and disabled all interface interactions.
