@@ -17,8 +17,7 @@
   function isBloggerElement(node, expectedLocalName) {
     if (!node || localName(node) !== expectedLocalName) return false;
     if (node.namespaceURI) return node.namespaceURI === BLOGGER_NAMESPACE;
-    // Compatibility for lightweight DOM implementations used by tests.
-    return typeof node.nodeName === "string" && node.nodeName.includes(":");
+    return false;
   }
 
   function attr(node, name) {
